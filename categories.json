@@ -1,0 +1,10 @@
+[
+ {"id":"start","icon":"🚀","title":"처음 시작하기","desc":"센터 정보 · 직원 등록 · 데이터 옮기기"},
+ {"id":"member","icon":"👥","title":"회원 관리","desc":"회원 등록 · 검색 · 홀딩 · 문자"},
+ {"id":"ticket","icon":"🎫","title":"이용권 · 상품","desc":"상품 만들기 · 판매 · 환불"},
+ {"id":"reservation","icon":"📅","title":"예약 · 수업","desc":"스케줄러 · 그룹수업 · 출석"},
+ {"id":"sales","icon":"💳","title":"판매 · 결제","desc":"b.pay · 센터 스토어 · 단말기"},
+ {"id":"entry","icon":"🚪","title":"출입 · 키오스크","desc":"체크인 · 얼굴인식 · 출입 제어"},
+ {"id":"app","icon":"📱","title":"회원앱 · 강사앱","desc":"앱 로그인 · 예약 · 알림"},
+ {"id":"report","icon":"📊","title":"매출 · 통계","desc":"하루 매출 · 정산 · 리포트"}
+]

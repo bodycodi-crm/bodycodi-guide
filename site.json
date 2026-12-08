@@ -1,0 +1,65 @@
+{
+  "home": {
+    "title": "센터의 성공, 바디코디와 함께!",
+    "sub": "1등 회원관리 프로그램, 바디코디의 모든 것!",
+    "quick": [
+      {"icon": "💳", "title": "비페이 무이자 할부", "sub": "카드사별 무이자 할부 안내", "url": "https://consumer.tosspayments.com/notice/free-installment", "out": true, "hot": true},
+      {"icon": "🎟️", "title": "문화비 소득공제", "sub": "회원 소득공제 · 전용 단말기 신청", "url": "https://crm-guide.bodycodi.com/culture_0703_n", "out": true, "hot": true},
+      {"icon": "📅", "title": "네이버 예약 연동", "sub": "사전 신청하기", "url": "https://m.site.naver.com/1SpSr", "out": true, "hot": true},
+      {"icon": "📄", "title": "문서 템플릿 받기", "sub": "등록 신청서 · 환불 신청서 · 시간표", "url": "https://crm-guide.bodycodi.com/88c5efb1-4619-4585-8364-5feeb1d429fa", "out": true},
+      {"icon": "📘", "title": "첫 사용 가이드", "sub": "처음 쓰는 센터는 여기부터", "url": "guide/index.html#cat-start"},
+      {"icon": "📑", "title": "바디코디 소개서", "sub": "제안서 내려받기 · 상담 신청", "url": "https://crm-guide.bodycodi.com/proposal", "out": true},
+      {"icon": "🎁", "title": "가맹점주 혜택", "sub": "제휴 혜택 모아 보기", "url": "https://ggookpartners.com/exhibition_page.php?id=4&utm_source=bodycodi&utm_medium=affiliate", "out": true},
+      {"icon": "💬", "title": "채팅 상담", "sub": "카카오톡으로 바로 문의", "url": "https://pf.kakao.com/_WaLZC/chat", "out": true}
+    ],
+    "press": [
+      {"title": "[플래텀] 바디코디 운영사 레드블루, AI 식단관리 서비스 신규 론칭", "url": "https://platum.kr/archives/197052"},
+      {"title": "[파이낸셜뉴스] 바디코디, 홈 트레이닝 '건강한친구들' 경영권 인수", "url": "https://n.news.naver.com/mnews/article/014/0004920855?sid=101"}
+    ],
+    "links": [
+      {"title": "홈페이지", "url": "https://bodycodi.com/"},
+      {"title": "오픈 채팅방", "url": "https://open.kakao.com/o/gc3d4EMe"},
+      {"title": "블로그", "url": "https://blog.naver.com/bodycodi_bms"},
+      {"title": "인스타그램", "url": "https://www.instagram.com/bodycodi_official/"},
+      {"title": "페이스북", "url": "https://www.facebook.com/bodycodi/"},
+      {"title": "유튜브", "url": "https://www.youtube.com/channel/UC9DQeXDtFBSQnWc2DA5UI2w"}
+    ]
+  },
+  "notice": [
+    {"title": "관리자앱 스케줄 관리 업데이트"},
+    {"title": "자녀와 함께 쓰는「동반 예약」 출시 안내", "guide": "companion-booking"},
+    {"title": "바디코디 11월 업데이트 안내"},
+    {"title": "(중요 공지) - 통신 관련 법 변경으로 인한 문자 발신번호 재등록 안내", "important": true},
+    {"title": "회원 검색에 「상황별 빠른 찾기」 · 「보유 조건」이 생겼어요", "guide": "member-quick-find"},
+    {"title": "네이버 리뷰 포인트 적립 OPEN!"},
+    {"title": "카드 변경 기능 업데이트!"},
+    {"title": "OT 커맨드센터 업데이트 (OT거절 · PT 전환 실패 회원 분리)"},
+    {"title": "이용권 만료일 일괄 연장 기능 개선 안내"},
+    {"title": "매출실적 담당자 업데이트"},
+    {"title": "앱 결제 요청 한번에 보내기 업데이트!"},
+    {"title": "구독제 업그레이드"},
+    {"title": "b.pay ‘상품 링크 전송’ 기능 업데이트!"},
+    {"title": "“홀딩 시 이용권 자동 연장” 업데이트"},
+    {"title": "[스케줄러] 월간 보기 기능 오픈!"},
+    {"title": "‘오늘의 바디코디 AI 브리핑’ 출시!"}
+  ],
+  "faq": [
+    "어떤 센터에서 바디코디를 이용 중인가요?",
+    "바디코디는 어떤 프로그램인가요?",
+    "많은 센터들이 바디코디를 쓰는 이유가 뭔가요?",
+    "무료체험이 가능한가요?",
+    "프로그램 구성은 어떻게 되어 있나요?",
+    "상담은 어떻게 진행되나요?",
+    "오프라인으로 상담이 가능한가요?",
+    "휘트니스/필라테스/요가 센터가 아닌데 사용이 가능한가요?",
+    "타 프로그램들과 다른 부분은 뭔가요?",
+    "기존에 이용하던 프로그램의 회원, 상품, 결제 등의 데이터 이전이 가능한가요?",
+    "프로그램 교육과 지원은 어떻게 진행되나요?",
+    "여러 개의 지점을 운영 중입니다. 여러 지점을 한번에 관리할 수 있나요?",
+    "여러 지점을 한번에 도입하는 경우 혜택이 있나요?",
+    "도입 절차가 어떻게 되나요?",
+    "어떤 요금제가 있나요?",
+    "커스텀 요금제는 무엇인가요?",
+    "바디코디 이용료가 어떻게 되나요?"
+  ]
+}

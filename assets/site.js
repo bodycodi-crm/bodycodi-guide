@@ -1,0 +1,149 @@
+(function () {
+  var ROOT = document.body.getAttribute('data-root') || './';
+  var INDEX = window.GUIDE_INDEX || [];
+  // 같은 뜻 말(센터에서 쓰는 말 → 가이드에 있는 말)
+  var SAME = {
+    '끝나는': '만료', '끝난': '만료', '종료': '만료', '마감': '만료',
+    '안오는': '안 온', '안 오는': '안 온', '휴면': '안 온',
+    '비페이': 'b.pay', '비 페이': 'b.pay', '온라인판매': '스토어', '온라인 판매': '스토어', '쇼핑몰': '스토어',
+    '가족': '동반', '아이': '동반', '같이 예약': '동반',
+    '정지': '홀딩', '일시정지': '홀딩', '큐알': 'QR', 'qr': 'QR'
+  };
+  var norm = function (s) { return (s || '').toLowerCase().replace(/\s+/g, ''); };
+
+  function tokens(q) {
+    var t = q.trim();
+    Object.keys(SAME).forEach(function (k) { if (t.indexOf(k) >= 0) t += ' ' + SAME[k]; });
+    var ws = t.split(/\s+/).filter(function (w) { return w.length >= 1; });
+    // 한 글자 말(「한」「이」 등)은 다른 말이 있으면 빼서 엉뚱한 글이 안 걸리게
+    var long = ws.filter(function (w) { return w.length >= 2; });
+    return long.length ? long : ws;
+  }
+
+  function search(q) {
+    var ws = tokens(q);
+    if (!ws.length) return [];
+    var out = [];
+    INDEX.forEach(function (e) {
+      var H = norm(e.h), T = norm(e.t), score = 0, hit = 0;
+      ws.forEach(function (w) {
+        var n = norm(w); if (!n) return;
+        var inH = H.indexOf(n) >= 0, inT = T.indexOf(n) >= 0;
+        if (inH) score += 6; if (inT) score += 2;
+        if (inH || inT) hit++;
+      });
+      // 원래 적은 말이 통째로 들어 있으면 더 위로
+      var whole = norm(q);
+      if (whole.length > 1 && (H + T).indexOf(whole) >= 0) score += 8;
+      if (hit && hit >= Math.min(ws.length, Math.ceil(ws.length / 2))) out.push({ e: e, s: score + hit * 3 - (e.a ? 0 : 1) });
+    });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 20);
+  }
+
+  function snippet(text, ws) {
+    var low = text.toLowerCase(), pos = -1;
+    for (var i = 0; i < ws.length && pos < 0; i++) pos = low.indexOf(ws[i].toLowerCase());
+    var start = Math.max(0, pos - 30), s = (start ? '…' : '') + text.slice(start, start + 110);
+    return mark(s, ws);
+  }
+  function escH(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mark(s, ws) {
+    var h = escH(s);
+    ws.forEach(function (w) {
+      if (!w) return;
+      var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      h = h.replace(re, '<mark>$1</mark>');
+    });
+    return h;
+  }
+
+  var layer = document.querySelector('.search-layer');
+  var input = layer.querySelector('input');
+  var res = layer.querySelector('.search-res');
+  var sel = -1;
+
+  function render() {
+    var q = input.value;
+    sel = -1;
+    if (!q.trim()) { res.innerHTML = '<p class="hint">하고 싶은 일을 그대로 적어 보세요. 예: 「만료 예정 회원」, 「한 명이 못 오면」, 「스토어 주소」</p>'; return; }
+    var r = search(q), ws = tokens(q);
+    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터(02-2676-6060)로 문의해 주세요.</p>'; return; }
+    var html = '', last = '';
+    r.forEach(function (x) {
+      var e = x.e;
+      if (e.gt !== last) { html += '<div class="grp">' + escH(e.gt) + '</div>'; last = e.gt; }
+      var href = e.u ? (/^https?:/.test(e.u) ? e.u : ROOT + e.u) : ROOT + 'guides/' + e.g + '/index.html' + (e.a ? '#' + e.a : '');
+      html += '<a href="' + href + '"><b>' + mark(e.h, ws) + '</b><span>' + snippet(e.t, ws) + '</span></a>';
+    });
+    res.innerHTML = html;
+  }
+  function open(q) {
+    layer.hidden = false; document.documentElement.style.overflow = 'hidden';
+    if (q != null) input.value = q;
+    render(); setTimeout(function () { input.focus(); }, 0);
+  }
+  function close() { layer.hidden = true; document.documentElement.style.overflow = ''; }
+
+  document.querySelectorAll('[data-open-search]').forEach(function (b) { b.addEventListener('click', function () { open(); }); });
+  document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-q')); }); });
+  layer.querySelector('[data-close-search]').addEventListener('click', close);
+  layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
+  res.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', function (e) {
+    var items = res.querySelectorAll('a');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
+      items.forEach(function (a, i) { a.classList.toggle('sel', i === sel); });
+      if (items[sel]) items[sel].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      var t = items[sel >= 0 ? sel : 0]; if (t) { close(); location.href = t.href; }
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { close(); closeLb(); }
+    var tag = (e.target.tagName || '').toLowerCase();
+    if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); open(); }
+  });
+
+  // 그림 크게 보기
+  var lb = document.querySelector('.lightbox');
+  var lbImg = lb.querySelector('img');
+  function closeLb() { lb.hidden = true; }
+  document.querySelectorAll('.shot .zoom').forEach(function (b) {
+    b.addEventListener('click', function () { var i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt; lb.hidden = false; });
+  });
+  lb.addEventListener('click', closeLb);
+
+  // 검색으로 들어온 자리 표시 + 질문이면 펼치기
+  function showHash() {
+    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    var m = id.match(/^(s\d+)-q(\d+)$/);
+    if (m) {
+      var sec = document.getElementById(m[1]);
+      var faq = sec && sec.parentNode.querySelectorAll('.faq')[+m[2] - 1];
+      if (faq) { faq.open = true; faq.classList.remove('hit'); void faq.offsetWidth; faq.classList.add('hit'); faq.scrollIntoView({ block: 'center' }); }
+      return;
+    }
+    var h = document.getElementById(id);
+    if (h && h.tagName === 'DETAILS') { h.open = true; h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); return; }
+    if (h) { var s = h.parentNode; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); }
+  }
+  window.addEventListener('hashchange', showHash); showHash();
+
+  // 목차: 지금 읽는 장 표시 · 휴대폰에선 접어 둠
+  var links = document.querySelectorAll('.toc a');
+  if (links.length) {
+    if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.toc details').open = false;
+    var heads = Array.prototype.map.call(links, function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var onScroll = function () {
+      var y = window.scrollY + 120, cur = 0;
+      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    links.forEach(function (a) { a.addEventListener('click', function () { if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.toc details').open = false; }); });
+  }
+})();

@@ -1,0 +1,7 @@
+{
+  "name": "bodycodi-guide-site",
+  "private": true,
+  "description": "바디코디 이용 가이드(센터용 매뉴얼) 정적 사이트",
+  "scripts": { "build": "node build.js", "preview": "node build.js && node serve.js" },
+  "engines": { "node": ">=18" }
+}
