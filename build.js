@@ -190,7 +190,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb"><a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/index.html#cat-${g.category}">${esc(catTitle)}</a></nav>
+    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/index.html#cat-${g.category}">${esc(catTitle)}</a>`}</nav>
     <section class="ghero">
       <div class="gh-l">
         <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)} · 사용 방법</div>
@@ -319,7 +319,19 @@ function mainHome(guides, site) {
   return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home' });
 }
 
-function noticePage(guides, site) {
+function archiveBox(old) {
+  if (!old.length) return '';
+  const list = old.slice().sort((a, b) => b.updated.localeCompare(a.updated));
+  return `
+  <details class="archive" id="archive">
+    <summary>지난 소식 <span>${list.length}건</span></summary>
+    <ul class="nboard">${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">
+      <div class="nb-t">${esc(g.notice_title || g.short)}</div>
+      <div class="nb-m"><span>${fmtDate(g.updated)}</span></div></a></li>`).join('')}</ul>
+  </details>`;
+}
+
+function noticePage(guides, site, old) {
   const html = `
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">바디코디 소식</h1>
@@ -331,16 +343,17 @@ function noticePage(guides, site) {
       <div class="nb-m">${g ? `<span class="tag">사용법 있음</span><span>${fmtDate(g.updated)}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
     ${g ? '</a>' : '</div>'}</li>`;
   }).join('')}</ul>
+  ${archiveBox(old)}
 </div></main>`;
   return shell({ title: `바디코디 소식 | ${SITE.name}`, desc: '바디코디 새 기능 · 업데이트 · 공지', body: html, depth: 1, page: 'notice' });
 }
 
-function faqPage(site) {
+function faqPage(site, guides) {
   const html = `
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">자주 묻는 질문</h1>
   <p class="psub">도입을 고민하는 센터가 많이 묻는 것들이에요.</p>
-  <div class="doc">${site.faq.map((q, i) => `<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">시험판: 답은 지금 노션 글에서 그대로 옮겨 올 예정이에요.</div></details>`).join('')}</div>
+  <div class="doc">${site.faq.map((item, i) => { const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${g ? `<a href="../guides/${g.slug}/index.html">${esc(g.short)} 글에서 자세히 보기 →</a>` : '시험판: 답은 지금 노션 글에서 그대로 옮겨 올 예정이에요.'}</div></details>`; }).join('')}</div>
 </div></main>`;
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
@@ -352,12 +365,15 @@ function build() {
   copyDir(ASSETS, path.join(DIST, 'assets'));
   const cats = JSON.parse(fs.readFileSync(path.join(ROOT, 'categories.json'), 'utf8'));
   const slugs = fs.readdirSync(CONTENT).filter((d) => fs.existsSync(path.join(CONTENT, d, 'guide.json')));
-  const guides = slugs.map((s) => JSON.parse(fs.readFileSync(path.join(CONTENT, s, 'guide.json'), 'utf8')));
+  const allGuides = slugs.map((s) => JSON.parse(fs.readFileSync(path.join(CONTENT, s, 'guide.json'), 'utf8')));
+  const archived = new Set(allGuides.filter((g) => g.archive).map((g) => g.slug));
+  const old = allGuides.filter((g) => g.archive);
+  const guides = allGuides.filter((g) => !g.archive); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
   guides.sort((a, b) => cats.findIndex((c) => c.id === a.category) - cats.findIndex((c) => c.id === b.category));
 
   const index = [];
   const problems = [];
-  guides.forEach((g, i) => {
+  const buildOne = (g, i, list) => {
     const raw = fs.readFileSync(path.join(CONTENT, g.slug, 'content.html'), 'utf8');
     const [introRaw, bodyRaw] = splitIntro(raw);
     const intro = parseIntro(introRaw);
@@ -375,25 +391,29 @@ function build() {
     copyDir(path.join(CONTENT, g.slug, 'images'), path.join(out, 'images'));
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
-    fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, guides[i - 1], guides[i + 1], cat ? cat.title : ''));
+    fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : ''));
+    if (g.archive) return; // 지난 소식은 검색에 넣지 않는다
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
     index.push({ g: g.slug, gt: g.short, h: g.title, a: '', t: [g.summary, strip(intro.lead || ''), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
     index.push(...indexEntries(g, html));
-  });
+  };
+  guides.forEach((g, i) => buildOne(g, i, guides));
+  old.forEach((g, i) => buildOne(g, i, []));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats));
   const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
+  site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site));
   fs.mkdirSync(path.join(DIST, 'notice'), { recursive: true });
-  fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site));
+  fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
-  fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site));
+  fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
   site.notice.forEach((n) => index.push({ u: n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html', gt: '바디코디 소식', h: n.title, t: '' }));
-  site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + q, t: '' }));
+  site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + (typeof q === 'string' ? q : q.q), t: '' }));
   site.home.quick.forEach((q) => index.push({ u: q.url, gt: '자주 찾는 바로가기', h: q.title, t: q.sub }));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
-  console.log(`글 ${guides.length}편 · 검색 조각 ${index.length}개 · dist/ 에 만듦`);
+  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
 }
 build();

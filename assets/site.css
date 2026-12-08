@@ -341,3 +341,10 @@ main.guide{background:linear-gradient(180deg,#F4F6FC 0,#F4F6FC 560px,#fff 900px)
   .feats{grid-template-columns:1fr}
 }
 .sec h2 .sn{display:inline-flex;align-items:baseline;white-space:nowrap;flex:none}
+.archive{margin-top:40px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.archive>summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:700;font-size:16px}
+.archive>summary::-webkit-details-marker{display:none}
+.archive>summary span{color:var(--ink3);font-weight:500;font-size:13px;margin-left:6px}
+.archive>summary:after{content:"▾";float:right;color:var(--ink3)}
+.archive[open]>summary:after{content:"▴"}
+.archive .nboard{margin:0;border-top:1px solid var(--line)}
