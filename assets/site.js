@@ -133,7 +133,8 @@
   lb.addEventListener('click', closeLb);
 
   // 검색으로 들어온 자리 표시 + 질문이면 펼치기
-  function showHash() {
+  function showHash(e) {
+    var first = !e;
     var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
     var m = id.match(/^(s\d+)-q(\d+)$/);
     if (m) {
@@ -147,9 +148,13 @@
     if (h) {
       var s = h.parentNode; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit');
       // 처음 열 때 브라우저가 주소 끝 자리로 못 가는 경우가 있어 직접 옮김(그림이 다 뜬 뒤 한 번 더)
-      var jump = function () { h.scrollIntoView({ block: 'start', behavior: 'instant' }); };
-      jump();
-      if (document.readyState !== 'complete') window.addEventListener('load', jump, { once: true });
+      // 같은 쪽 안에서 주소만 바뀐 때(hashchange)는 브라우저가 옮기므로 건드리지 않음 — 두 번 옮기면 지나침
+      if (first) {
+        var jump = function () { var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; if (Math.abs(h.getBoundingClientRect().top - pad) > 12 && document.documentElement.scrollHeight - innerHeight - scrollY > 4) h.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+        var root = document.documentElement; root.style.scrollBehavior = 'auto'; // 처음 자리 잡는 동안은 부드러운 이동 끔
+        var go = function () { jump(); setTimeout(jump, 300); setTimeout(function () { jump(); root.style.scrollBehavior = ''; }, 800); };
+        if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+      }
     }
   }
   window.addEventListener('hashchange', showHash); showHash();
