@@ -13,6 +13,7 @@ const SITE = {
   name: '바디코디 이용 가이드',
   phone: '02-2676-6060',
   kakao: 'https://pf.kakao.com/_WaLZC/chat',
+  trial: true, // 공개할 때 false → 「시험판」 표시가 모두 사라짐
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -33,6 +34,31 @@ function decorate(html) {
       .replace(/\[([^\[\]\n]{1,40})\]/g, '<span class="ui">$1</span>')
       .replace(/([①②③④⑤⑥⑦⑧⑨⑩])/g, '<span class="cn">$1</span>')
   );
+}
+
+// 그림 원본 크기(png · jpg · gif · webp) — 크기 값을 적어 두면 늦게 불러와도 글이 밀리지 않고, 원본보다 늘리지 않을 수 있다
+function imgSize(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b[0] === 0x89 && b[1] === 0x50) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    if (b[0] === 0x47 && b[1] === 0x49) return [b.readUInt16LE(6), b.readUInt16LE(8)];
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const t = b.toString('ascii', 12, 16);
+      if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      if (t === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >> 14) & 0x3fff)]; }
+    }
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i < b.length) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1], len = b.readUInt16BE(i + 2);
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+        i += 2 + len;
+      }
+    }
+  } catch (e) { /* 없음 */ }
+  return null;
 }
 
 function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
@@ -93,7 +119,8 @@ function transformBody(body, slug) {
   body = body.replace(/<p>궁금한 점은[\s\S]*?<\/p>/g, '');
   // 그림
   body = body.replace(/<img\s+src="images\/([^"]+)"(?:\s+alt="([^"]*)")?\s*\/?>/g, (_, f, alt) =>
-    `<figure class="shot"><button class="zoom" type="button" aria-label="크게 보기"><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}" loading="lazy"></button></figure>`);
+    { const sz = imgSize(path.join(CONTENT, slug, 'images', f)); const tall = sz && sz[1] > sz[0] * 1.25; const small = sz && sz[0] < 480;
+    return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${sz[0]}px"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></button></figure>`; });
   // 링크 한 줄만 있는 문단 → 링크 카드(본문과 구분)
   body = body.replace(/<p>\s*<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, label) => {
     const out = /^https?:/.test(href);
@@ -101,7 +128,7 @@ function transformBody(body, slug) {
     return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${out ? '↗' : '→'}</i></a>`;
   });
   // 표는 휴대폰에서 옆으로 밀리게
-  body = body.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
+  body = body.replace(/<table(\s[^>]*)?>/g, (t) => '<div class="tw">' + t).replace(/<\/table>/g, '</table></div>');
   // 큰 제목 → 장(section)
   const parts = body.split(/(?=<h2>)/);
   const html = parts.map((part) => {
@@ -158,14 +185,14 @@ function shell({ title, desc, body, depth, page }) {
 <body data-page="${page}" data-root="${up}">
 <header class="top"><div class="top-in">
   <a class="brand" href="${up}index.html"><img class="logo" src="${up}assets/brand/bodycodi.svg" alt="바디코디"><span class="bt">이용 가이드</span></a>
-  <span class="trial">시험판</span>
+  ${SITE.trial ? '<span class="trial">시험판</span>' : ''}
   <nav class="gnb">${[['home', 'index.html', 'HOME'], ['notice', 'notice/index.html', '바디코디 소식'], ['guide', 'guide/index.html', '이용 가이드'], ['faq', 'faq/index.html', '자주 묻는 질문']].map(([k, h, t]) => `<a href="${up}${h}"${k === page ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
   <button class="sbtn" type="button" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>무엇이든 찾아보세요</span><kbd>/</kbd></button>
 </div></header>
 ${body}
 <footer class="foot"><div class="foot-in">
   <div><b>궁금한 점은 바디코디 고객센터로 문의해 주세요.</b><div class="contact"><a href="tel:${SITE.phone.replace(/-/g, '')}">📲 ${SITE.phone}</a><a href="${SITE.kakao}" target="_blank" rel="noopener">💬 카카오톡 상담</a></div></div>
-  <div class="copy">© bodycodi · 시험판(사내 확인용)</div>
+  <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
 </div></footer>
 <div class="search-layer" hidden><div class="search-box" role="dialog" aria-label="가이드 검색">
   <div class="search-in"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="예: 만료 예정 회원, 동반 예약 차감, 스토어 QR" autocomplete="off"><button type="button" class="close" data-close-search>닫기</button></div>
@@ -189,6 +216,7 @@ function heroTitle(g) {
 }
 
 function guidePage(g, intro, body, toc, prev, next, catTitle) {
+  if (intro.features.length === 1) { const f = intro.features[0]; intro.paras.push(`<b>${esc(f.title)}</b> ${esc(f.desc)}`); intro.features = []; }
   const feats = intro.features.length
     ? `<div class="feats">${intro.features.map((f) => `<div class="feat"><div class="fi">${f.icon}</div><b>${decorate(esc(f.title))}</b><span>${decorate(esc(f.desc))}</span></div>`).join('')}</div>`
     : '';
@@ -209,10 +237,11 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
         <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
     </section>
+    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtDate(g.updated)} 무렵에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
     ${feats ? `<div class="fhead"><span class="pill">한눈에 보기</span></div>${feats}` : ''}
     ${notes}
   </div>
-  ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b> / ${nSteps}단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">‹</button><button type="button" class="sb-next" aria-label="다음 단계">›</button></span></div><i class="sb-fill"></i></div>` : ''}
+  ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b>단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">‹</button><button type="button" class="sb-next" aria-label="다음 단계">›</button></span></div><i class="sb-fill"></i></div>` : ''}
   <div class="wrap cols${toc.length >= 2 ? '' : ' solo'}">
     ${toc.length >= 2 ? `<aside class="toc"><details open><summary>${nSteps >= 2 ? '단계별로 보기' : '이 글의 내용'}</summary>${tocHtml}</details></aside>` : ''}
     <article class="doc">${body}
@@ -220,7 +249,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   </div>
   <div class="wrap"><nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>‹ 이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글 ›</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav></div>
 </main>`;
-  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png" alt=""></div>` : ''}`);
+  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive ? 'notice' : 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png" alt="${esc(g.title)}"></div>` : ''}`);
 }
 
 // 새로 나온 기능 = 원래 노션 이용가이드에 글이 올라온 달(added) 순서 · 같은 달은 노션 글 번호(addedKey · 시간순으로 늘어남) 순 · 최근 6편만
@@ -305,7 +334,7 @@ function guideHome(guides, cats) {
   </section>
 
   <section class="wrap blk">
-    <div class="bh"><h2>메뉴별로 찾기</h2><span>시험판 · ${guides.length}편</span></div>
+    <div class="bh"><h2>메뉴별로 찾기</h2><span>${guides.length}편</span></div>
     <div class="cats">${cats.map((c) => {
       const list = orderedGuides(c, byCat(c.id));
       return `<div class="cat${list.length ? '' : ' empty'}" id="cat-${c.id}">
@@ -400,6 +429,7 @@ function noticeList(site, guides) {
   const out = [];
   for (const n of site.notice) {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
+    if (!g) continue; // 옮겨 올 글이 없는 소식은 보이지 않음
     if (g && seen.has(g.slug)) continue;
     if (seenT.has(key(n.title))) continue;
     if (g) seen.add(g.slug);
@@ -431,7 +461,7 @@ function faqPage(site, guides) {
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">자주 묻는 질문</h1>
   <p class="psub">도입을 고민하는 센터가 많이 묻는 것들이에요.</p>
-  <div class="doc">${site.faq.map((item, i) => { const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${g ? `<a href="../guides/${g.slug}/index.html">${esc(g.short)} 글에서 자세히 보기 →</a>` : '시험판: 답은 지금 노션 글에서 그대로 옮겨 올 예정이에요.'}</div></details>`; }).join('')}</div>
+  <div class="doc">${site.faq.map((item, i) => { const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${item.a ? `<p>${esc(item.a)}</p>` : ''}${g ? `<a class="linkcard" href="../guides/${g.slug}/index.html"><span class="lc-t">${esc(g.short)}</span><span class="lc-h">이용 가이드</span><i aria-hidden="true">→</i></a>` : ''}</div></details>`; }).join('')}</div>
 </div></main>`;
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
@@ -470,12 +500,13 @@ function build() {
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : ''));
-    if (g.archive) return; // 지난 소식은 검색에 넣지 않는다
+    if (g.archive) { index.push({ g: g.slug, gt: '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
     index.push({ g: g.slug, gt: g.short, h: g.title, a: '', t: [g.summary, strip(intro.lead || ''), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
     index.push(...indexEntries(g, html));
   };
-  guides.forEach((g, i) => buildOne(g, i, guides));
+  cats.forEach((c) => { const list = orderedGuides(c, guides.filter((g) => g.category === c.id)); list.forEach((g, i) => buildOne(g, i, list)); });
+  guides.filter((g) => !cats.some((c) => c.id === g.category)).forEach((g, i, l) => buildOne(g, i, l));
   old.forEach((g, i) => buildOne(g, i, []));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
@@ -494,10 +525,14 @@ function build() {
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
   site.notice.forEach((n) => index.push({ u: n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html', gt: '바디코디 소식', h: n.title, t: '' }));
-  site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + (typeof q === 'string' ? q : q.q), t: '' }));
+  site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + (typeof q === 'string' ? q : q.q), t: (q && q.a) || '' }));
   site.home.quick.forEach((q) => index.push({ u: q.url, gt: '자주 찾는 바로가기', h: q.title, t: q.sub }));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
+  // 만든 쪽 글자 검사(점검.js) — 같은 문제가 다시 생기면 여기서 걸림
+  const found = require('./점검.js').check();
+  const kinds = Object.keys(found);
+  if (kinds.length) { console.log('점검 걸림:'); kinds.forEach((k) => console.log(`  ${k} — ${found[k].length}쪽 (자세히: node 점검.js)`)); process.exitCode = 1; } else console.log('점검 걸림 0');
 }
 build();

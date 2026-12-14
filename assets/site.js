@@ -20,25 +20,37 @@
     return long.length ? long : ws;
   }
 
+  // 검색: 적은 말이 모두 들어 있는 것만(같은 뜻 말은 하나만 맞아도 됨) · 글 이름에 맞으면 위로 · 같은 글은 한 줄
   function search(q) {
+    var raw = q.trim().split(/\s+/).filter(Boolean);
+    var longRaw = raw.filter(function (w) { return w.length >= 2; });
+    if (longRaw.length) raw = longRaw;
     var ws = tokens(q);
     if (!ws.length) return [];
-    var out = [];
+    var whole = norm(q), out = [];
     INDEX.forEach(function (e) {
-      var H = norm(e.h), T = norm(e.t), score = 0, hit = 0;
+      var H = norm(e.h), T = norm(e.t), G = norm(e.gt), score = 0;
+      var ok = raw.every(function (w) {
+        var alts = [w];
+        Object.keys(SAME).forEach(function (k) { if (w.indexOf(k) >= 0) alts.push(SAME[k]); });
+        return alts.some(function (x) { var n = norm(x); return n && (H.indexOf(n) >= 0 || T.indexOf(n) >= 0 || G.indexOf(n) >= 0); });
+      });
+      if (!ok) return;
       ws.forEach(function (w) {
         var n = norm(w); if (!n) return;
-        var inH = H.indexOf(n) >= 0, inT = T.indexOf(n) >= 0;
-        if (inH) score += 6; if (inT) score += 2;
-        if (inH || inT) hit++;
+        if (G.indexOf(n) >= 0) score += 10;
+        if (H.indexOf(n) >= 0) score += 6;
+        if (T.indexOf(n) >= 0) score += 2;
       });
-      // 원래 적은 말이 통째로 들어 있으면 더 위로
-      var whole = norm(q);
-      if (whole.length > 1 && (H + T).indexOf(whole) >= 0) score += 8;
-      if (hit && hit >= Math.min(ws.length, Math.ceil(ws.length / 2))) out.push({ e: e, s: score + hit * 3 - (e.a ? 0 : 1) });
+      if (whole.length > 1 && (G + H).indexOf(whole) >= 0) score += 12;
+      if (!e.a && !e.u) score += 4; // 글 전체(머리)
+      if (e.old) score -= 8; // 지난 소식은 아래로
+      out.push({ e: e, s: score });
     });
     out.sort(function (a, b) { return b.s - a.s; });
-    return out.slice(0, 20);
+    var seen = {}, res = [];
+    out.forEach(function (x) { var k = x.e.u || x.e.g; if (seen[k]) return; seen[k] = 1; res.push(x); });
+    return res.slice(0, 20);
   }
 
   function snippet(text, ws) {
@@ -49,13 +61,12 @@
   }
   function escH(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function mark(s, ws) {
-    var h = escH(s);
-    ws.forEach(function (w) {
-      if (!w) return;
-      var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-      h = h.replace(re, '<mark>$1</mark>');
-    });
-    return h;
+    // 모든 말을 한 번에 찾아 칠함(칠한 표시 안을 다시 찾아 깨지지 않게)
+    var parts = ws.filter(Boolean).sort(function (a, b) { return b.length - a.length; })
+      .map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    if (!parts.length) return escH(s);
+    var re = new RegExp('(' + parts.join('|') + ')', 'gi');
+    return s.split(re).map(function (p, i) { return i % 2 ? '<mark>' + escH(p) + '</mark>' : escH(p); }).join('');
   }
 
   var layer = document.querySelector('.search-layer');
@@ -72,9 +83,9 @@
     var html = '', last = '';
     r.forEach(function (x) {
       var e = x.e;
-      if (e.gt !== last) { html += '<div class="grp">' + escH(e.gt) + '</div>'; last = e.gt; }
       var href = e.u ? (/^https?:/.test(e.u) ? e.u : ROOT + e.u) : ROOT + 'guides/' + e.g + '/index.html' + (e.a ? '#' + e.a : '');
-      html += '<a href="' + href + '"><b>' + mark(e.h, ws) + '</b><span>' + snippet(e.t, ws) + '</span></a>';
+      var where = e.old ? '지난 소식' : e.u ? e.gt : (e.a ? e.gt + ' › 단계' : '이용 가이드');
+      html += '<a href="' + href + '"><small class="where">' + escH(where) + '</small><b>' + mark(e.h, ws) + '</b><span>' + snippet(e.t, ws) + '</span></a>';
     });
     res.innerHTML = html;
   }
@@ -161,7 +172,7 @@
       sh.forEach(function (h, i) { if (h && h.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
       bar.hidden = cur < 0;
       if (cur < 0) return;
-      nEl.textContent = cur + 1; tEl.textContent = sl[cur].textContent.replace(/^\d+/, '').trim();
+      nEl.textContent = (sl[cur].querySelector('span') || {}).textContent || cur + 1; tEl.textContent = sl[cur].textContent.replace(/^\d+/, '').trim();
       fill.style.width = ((cur + 1) / sl.length * 100) + '%';
       pv.disabled = cur === 0; nx.disabled = cur === sl.length - 1;
     };
