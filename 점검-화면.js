@@ -117,7 +117,8 @@ const decision = fs.existsSync(decisionFile) ? JSON.parse(fs.readFileSync(decisi
         const lastId = await p.evaluate(() => { const hs = document.querySelectorAll('.sec h2[id]'); return hs.length > 1 ? hs[hs.length - 1].id : null; });
         if (lastId) {
           await p.goto(url(f, '#' + lastId), { waitUntil: 'load' });
-          await p.waitForTimeout(3000);
+          // 부드러운 이동이 멈출 때까지 기다림(0.3초 동안 안 움직이면 멈춤 · 최대 8초)
+          await p.evaluate(() => new Promise((ok) => { let last = -1, still = 0, n = 0; const t = setInterval(() => { n++; if (scrollY === last) still++; else still = 0; last = scrollY; if (still >= 3 || n > 80) { clearInterval(t); ok(); } }, 100); }));
           const t = await p.evaluate((id) => { const h = document.getElementById(id); const bar = document.querySelector('.stepbar'); const barBottom = bar && !bar.hidden ? bar.getBoundingClientRect().bottom : document.querySelector('.top').getBoundingClientRect().bottom; return { top: Math.round(h.getBoundingClientRect().top), cover: Math.round(barBottom), max: document.documentElement.scrollHeight - innerHeight - scrollY }; }, lastId);
           // 글 끝이라 더 못 올라가는 경우(남은 스크롤 0)는 제외
           if (!(t.max <= 8 && t.top > 0) && (t.top < t.cover - 2 || t.top > 200)) add('단계 주소로 열면 제목이 엉뚱한 자리에 옴', w, f, `#${lastId} 제목 위치 ${t.top} (가림 ${t.cover})`);
