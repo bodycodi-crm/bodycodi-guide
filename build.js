@@ -53,7 +53,7 @@ function splitIntro(html) {
 
 function parseIntro(intro) {
   const blocks = intro.match(/<(h3|p)>[\s\S]*?<\/\1>/g) || [];
-  const out = { title: '', lead: '', features: [], notes: [], basis: '' };
+  const out = { title: '', lead: '', features: [], notes: [], basis: '', paras: [] };
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     const tag = b.slice(1, 3) === 'h3' ? 'h3' : 'p';
@@ -67,10 +67,11 @@ function parseIntro(intro) {
     // 특징 카드: (p 이모지 <b>제목</b>) + (p → 설명)  또는  (h3 이모지 제목) + (p 설명)
     const next = blocks[i + 1] ? strip(blocks[i + 1]) : '';
     const m = text.match(/^(\S+)\s+(.*)$/);
-    if (m && next) {
+    if (m && next && /^\p{Extended_Pictographic}/u.test(m[1])) {
       out.features.push({ icon: m[1], title: m[2], desc: next.replace(/^→\s*/, '') });
       i++;
-    }
+    } else if (tag === 'p') out.paras.push(inner);
+    else out.paras.push('<b>' + inner + '</b>');
   }
   return out;
 }
@@ -186,6 +187,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
     : '';
   const notes = intro.notes.map((nn) => `<div class="callout warn"><span class="cl">⚠️ 먼저 확인하세요</span><div>${decorate(nn)}</div></div>`).join('');
   const tocHtml = `<ol>${toc.map((t) => `<li><a href="#${t.id}">${t.num ? `<span>${t.num}</span>` : '<span>·</span>'}${esc(t.title)}</a></li>`).join('')}</ol>`;
+  const nSteps = toc.filter((t) => t.num).length;
   const steps = toc.map((t) => `<li><a href="#${t.id}"><span class="no${t.num ? '' : ' q'}">${t.num || (/질문/.test(t.title) ? 'Q' : '·')}</span><span class="tx">${esc(t.title)}</span><i aria-hidden="true">›</i></a></li>`).join('');
   const html = `
 <main class="guide">
@@ -195,20 +197,17 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
       <div class="gh-l">
         <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)} · 사용 방법</div>
         <h1>${heroTitle(g)}</h1>
-        ${intro.title ? `<p class="hook">${intro.title}</p>` : ''}
-        ${intro.lead ? `<p class="lead">${decorate(intro.lead)}</p>` : ''}
-        <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}<span class="chip soft"><i>🖥️</i>${esc(intro.basis || fmtDate(g.updated) + ' 화면 기준')}</span></div>
-      </div>
-      <div class="gh-r">
-        <div class="steps"><div class="sh"><b>이 글의 순서</b><span>${toc.filter((t) => t.num).length}단계</span></div><ol>${steps}</ol></div>
-        <a class="gostart" href="#${toc[0] ? toc[0].id : ''}">따라 하기 시작<span aria-hidden="true">↓</span></a>
+        ${intro.title && strip(intro.title).replace(/\s/g, '') !== g.title.replace(/\s/g, '') ? `<p class="hook">${intro.title}</p>` : ''}
+        ${intro.lead ? `<p class="lead">${decorate(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${decorate(p)}</p>`).join('')}
+        <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
     </section>
     ${feats ? `<div class="fhead"><span class="pill">한눈에 보기</span></div>${feats}` : ''}
     ${notes}
   </div>
-  <div class="wrap cols">
-    <aside class="toc"><details open><summary>이 글의 순서</summary>${tocHtml}</details></aside>
+  ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b> / ${nSteps}단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">‹</button><button type="button" class="sb-next" aria-label="다음 단계">›</button></span></div><i class="sb-fill"></i></div>` : ''}
+  <div class="wrap cols${toc.length >= 2 ? '' : ' solo'}">
+    ${toc.length >= 2 ? `<aside class="toc"><details open><summary>${nSteps >= 2 ? '단계별로 보기' : '이 글의 내용'}</summary>${tocHtml}</details></aside>` : ''}
     <article class="doc">${body}
       <nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>이전 글</small>${esc(prev.short)}</a>` : '<span></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글</small>${esc(next.short)}</a>` : '<span></span>'}</nav>
     </article>

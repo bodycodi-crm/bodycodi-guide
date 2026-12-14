@@ -139,12 +139,35 @@
     if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.toc details').open = false;
     var heads = Array.prototype.map.call(links, function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
     var onScroll = function () {
-      var y = window.scrollY + 120, cur = 0;
+      var y = window.scrollY + Math.round(window.innerHeight * 0.35), cur = 0;
       heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
       links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
     };
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     links.forEach(function (a) { a.addEventListener('click', function () { if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.toc details').open = false; }); });
+  }
+  // 단계 막대: 단계(번호 있는 장)가 2개 이상인 글 · 머리를 지나면 보임 · 지금 단계 / 전체 · 이전 · 다음
+  var bar = document.querySelector('.stepbar');
+  if (bar) {
+    var sl = Array.prototype.filter.call(document.querySelectorAll('.toc a'), function (a) { return /^\d+$/.test((a.querySelector('span') || {}).textContent || ''); });
+    var sh = sl.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+    var nEl = bar.querySelector('.sb-n b'), tEl = bar.querySelector('.sb-t'), fill = bar.querySelector('.sb-fill');
+    var pv = bar.querySelector('.sb-prev'), nx = bar.querySelector('.sb-next'), cur = 0;
+    var hd = document.querySelector('.top');
+    var off = function () { var t = hd ? hd.offsetHeight : 64; bar.style.top = t + 'px'; return t + 48 + 24; };
+    var go = function (i) { if (sh[i]) window.scrollTo({ top: sh[i].getBoundingClientRect().top + window.scrollY - off() + 8, behavior: 'smooth' }); };
+    var upd = function () {
+      off(); var y = window.scrollY + Math.round(window.innerHeight * 0.35); cur = -1;
+      sh.forEach(function (h, i) { if (h && h.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+      bar.hidden = cur < 0;
+      if (cur < 0) return;
+      nEl.textContent = cur + 1; tEl.textContent = sl[cur].textContent.replace(/^\d+/, '').trim();
+      fill.style.width = ((cur + 1) / sl.length * 100) + '%';
+      pv.disabled = cur === 0; nx.disabled = cur === sl.length - 1;
+    };
+    pv.addEventListener('click', function () { go(cur - 1); });
+    nx.addEventListener('click', function () { go(cur + 1); });
+    window.addEventListener('scroll', upd, { passive: true }); upd();
   }
   // 메뉴별 화면: 이 메뉴 안에서만 거르기
   var cf = document.querySelector('[data-cat-filter]');

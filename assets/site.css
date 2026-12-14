@@ -378,3 +378,18 @@ main.guide{background:linear-gradient(180deg,#F4F6FC 0,#F4F6FC 560px,#fff 900px)
 @media (max-width:600px){.cp-head h1{font-size:26px}.cp-grp h2{font-size:18px}}
 .menus small em{font-style:normal;white-space:nowrap}
 .menus small{word-break:keep-all}
+/* 12-14 머리 한 칸 · 단계 막대 */
+.ghero{grid-template-columns:1fr}
+.ghero .lead{max-width:860px}
+.cols.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.stepbar{position:sticky;top:var(--top);z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.stepbar .wrap{display:flex;align-items:center;gap:14px;height:48px}
+.stepbar .sb-n{flex:none;font-size:13px;font-weight:700;color:var(--ink3)}
+.stepbar .sb-n b{color:var(--blue);font-size:15px}
+.stepbar .sb-t{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stepbar .sb-go{flex:none;display:flex;gap:6px}
+.stepbar button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1;color:var(--ink2);cursor:pointer}
+.stepbar button:hover{border-color:var(--blue);color:var(--blue)}
+.stepbar button:disabled{opacity:.35;cursor:default}
+.stepbar .sb-fill{position:absolute;left:0;bottom:-1px;height:2px;background:var(--blue);width:0;transition:width .2s}
+@media (max-width:600px){.stepbar .wrap{gap:10px;height:44px}.stepbar .sb-t{font-size:14px}}
