@@ -447,3 +447,8 @@ a .shot .zoom.nozoom,.shot.linkshot .zoom{cursor:pointer}
 .cols>.col{min-width:0}
 .fq-g{font-size:18px;font-weight:800;margin:32px 0 6px;color:var(--ink)}
 .fq-g:first-child{margin-top:8px}
+html:has(.stepbar) .toc{top:calc(var(--top) + 72px)}
+.top a[href^="tel:"],.mhero a[href^="tel:"],a[href^="tel:"]{white-space:nowrap}
+/* 3차 — 짧은 표는 휴대폰에서 억지로 넓히지 않음 · 목차 없는 글은 본문을 머리 상자와 같은 왼쪽에서 720 */
+.doc table{min-width:0}
+.doc table.wide{min-width:520px}

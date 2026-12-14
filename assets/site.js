@@ -169,14 +169,14 @@
     var nEl = bar.querySelector('.sb-n b'), tEl = bar.querySelector('.sb-t'), fill = bar.querySelector('.sb-fill');
     var pv = bar.querySelector('.sb-prev'), nx = bar.querySelector('.sb-next'), cur = 0;
     var hd = document.querySelector('.top');
-    var off = function () { var t = hd ? hd.offsetHeight : 64; bar.style.top = t + 'px'; return t + 48 + 24; };
+    var off = function () { var t = hd ? hd.offsetHeight : 64; bar.style.top = t + 'px'; document.documentElement.style.scrollPaddingTop = (t + 48 + 16) + 'px'; return t + 48 + 24; };
     var go = function (i) { if (sh[i]) window.scrollTo({ top: sh[i].getBoundingClientRect().top + window.scrollY - off() + 8, behavior: 'smooth' }); };
     var upd = function () {
       off(); var y = window.scrollY + Math.round(window.innerHeight * 0.35); cur = -1;
       sh.forEach(function (h, i) { if (h && h.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
       bar.hidden = cur < 0;
       if (cur < 0) return;
-      nEl.textContent = (sl[cur].querySelector('span') || {}).textContent || cur + 1; tEl.textContent = sl[cur].textContent.replace(/^\d+/, '').trim();
+      var sp = sl[cur].querySelector('span'); nEl.textContent = (sp && sp.textContent) || cur + 1; tEl.textContent = sl[cur].textContent.slice(sp ? sp.textContent.length : 0).trim();
       fill.style.width = ((cur + 1) / sl.length * 100) + '%';
       pv.disabled = cur === 0; nx.disabled = cur === sl.length - 1;
     };
@@ -198,4 +198,5 @@
       none.hidden = shown > 0;
     });
   }
+  (function () { var hd = document.querySelector('.top'); if (!hd || document.querySelector('.stepbar')) return; var f = function () { document.documentElement.style.scrollPaddingTop = (hd.offsetHeight + 16) + 'px'; }; f(); window.addEventListener('resize', f); })();
 })();

@@ -146,7 +146,7 @@ function transformBody(body, slug, archive) {
   // 머리 줄 표시가 없어도 첫 칸이 「구분」인 표는 첫 줄을 제목 칸으로
   body = body.replace(/<table>(\s*<tr>\s*<td>구분<\/td>[\s\S]*?)<\/tr>/g, (all, head) => '<table>' + head.replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>') + '</tr>');
   // 표는 휴대폰에서 옆으로 밀리게
-  body = body.replace(/<table(\s[^>]*)?>/g, (t) => '<div class="tw">' + t).replace(/<\/table>/g, '</table></div>');
+  body = body.replace(/<table(\s[^>]*)?>([\s\S]*?<\/tr>)/g, (t, at, first) => { const n = (first.match(/<t[hd][\s>]/g) || []).length; return '<div class="tw"><table' + (at || '') + (n >= 4 ? ' class="wide"' : '') + '>' + first; }).replace(/<\/table>/g, '</table></div>');
   // 큰 제목 → 장(section)
   const parts = body.split(/(?=<h2>)/);
   const html = parts.map((part) => {
@@ -545,7 +545,8 @@ function build() {
   };
   cats.forEach((c) => { const list = orderedGuides(c, guides.filter((g) => g.category === c.id)); list.forEach((g, i) => buildOne(g, i, list)); });
   guides.filter((g) => !cats.some((c) => c.id === g.category)).forEach((g, i, l) => buildOne(g, i, l));
-  old.forEach((g, i) => buildOne(g, i, []));
+  const oldList = old.slice().sort((a, b) => b.updated.localeCompare(a.updated)); // 지난 소식은 날짜 차례로 이전 · 다음
+  oldList.forEach((g, i) => buildOne(g, i, oldList));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats));
