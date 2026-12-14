@@ -82,7 +82,7 @@ function transformBody(body, slug) {
   // 문단 단위 바꾸기
   body = body.replace(/<p>\s*(⚠️|✅|💡)\s*([\s\S]*?)<\/p>/g, (_, mark, inner) => {
     const kind = mark === '⚠️' ? 'warn' : 'tip';
-    let label = kind === 'warn' ? '알아 두세요' : '팁';
+    let label = kind === 'warn' ? '꼭 확인해 주세요' : '이렇게 하면 편해요';
     inner = inner.replace(/^알아 두세요\s*·\s*/, '');
     return `<div class="callout ${kind}"><span class="cl">${kind === 'warn' ? '⚠️' : '💡'} ${label}</span><div>${inner}</div></div>`;
   });
@@ -195,7 +195,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
     <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
     <section class="ghero">
       <div class="gh-l">
-        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)} · 사용 방법</div>
+        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)}</div>
         <h1>${heroTitle(g)}</h1>
         ${intro.title && strip(intro.title).replace(/\s/g, '') !== g.title.replace(/\s/g, '') ? `<p class="hook">${intro.title}</p>` : ''}
         ${intro.lead ? `<p class="lead">${decorate(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${decorate(p)}</p>`).join('')}
