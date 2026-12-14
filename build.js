@@ -23,6 +23,29 @@ const strip = (s) => s
 const KEYCAP = /^\s*(\d)️?⃣\s*/; // 1️⃣
 const fmtDate = (d) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}`);
 
+// 그림 가로 · 세로를 파일 머리에서 읽는다(PNG · GIF · JPEG). <img> 에 적어 두면 그림이 늦게 읽혀도
+// 자리가 미리 잡혀서, 주소 끝(#...)으로 옮긴 화면이 뒤늦게 밀리지 않는다. 못 읽으면 null.
+function imageSize(file) {
+  let b;
+  try { b = fs.readFileSync(file); } catch (e) { return null; }
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.length >= 10 && b.toString('ascii', 0, 3) === 'GIF') return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    // JPEG: 구간을 건너뛰며 SOF(그림 틀) 표지를 찾는다. C4 · C8 · CC 는 SOF 가 아니다.
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const m = b[i + 1];
+      if (m === 0xff) { i++; continue; }
+      if (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) { i += 2; continue; }
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+const sizeAttr = (file) => { const s = imageSize(file); return s && s.w && s.h ? ` width="${s.w}" height="${s.h}"` : ''; };
+
 // 글 조각 안 텍스트에만 적용(태그 속성은 건드리지 않음)
 function mapText(html, fn) {
   return html.split(/(<[^>]+>)/).map((part) => (part.startsWith('<') ? part : fn(part))).join('');
@@ -93,7 +116,7 @@ function transformBody(body, slug) {
   body = body.replace(/<p>궁금한 점은[\s\S]*?<\/p>/g, '');
   // 그림
   body = body.replace(/<img\s+src="images\/([^"]+)"(?:\s+alt="([^"]*)")?\s*\/?>/g, (_, f, alt) =>
-    `<figure class="shot"><button class="zoom" type="button" aria-label="크게 보기"><img src="images/${f}" alt="${esc(alt || '화면 캡처')}" loading="lazy"></button></figure>`);
+    `<figure class="shot"><button class="zoom" type="button" aria-label="크게 보기"><img src="images/${f}"${sizeAttr(path.join(CONTENT, slug, 'images', f))} alt="${esc(alt || '화면 캡처')}" loading="lazy"></button></figure>`);
   // 표는 휴대폰에서 옆으로 밀리게
   body = body.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
   // 큰 제목 → 장(section)
@@ -213,7 +236,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
     </article>
   </div>
 </main>`;
-  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png" alt=""></div>` : ''}`);
+  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt=""></div>` : ''}`);
 }
 
 // 새로 나온 기능 = 원래 노션 이용가이드에 글이 올라온 달(added) 순서 · 같은 달은 노션 글 번호(addedKey · 시간순으로 늘어남) 순 · 최근 6편만
@@ -338,7 +361,7 @@ function mainHome(guides, site, cats) {
     <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
   </section>
 
-  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png" alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
+  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
 
   <section class="wrap blk">
     <div class="doors">
