@@ -154,7 +154,7 @@ function writeWaits(waits) {
   const wn = Object.keys(waits);
   const md = ['# 결정 대기 목록 (점검.js 가 만든 것 — 대표님 결정 전이라 손대지 않음 · 걸림에 안 셈)', ''];
   wn.forEach((n) => { md.push(`## ${n} — ${waits[n].length}건`); waits[n].forEach(([s, ex]) => md.push(`- ${s} — ${ex}`)); md.push(''); });
-  fs.writeFileSync(path.join(__dirname, '결정대기-목록.md'), md.join('\n'));
+  fs.writeFileSync(path.join(__dirname, '확인', '결정대기-목록.md'), md.join('\n'));
   return wn;
 }
 
