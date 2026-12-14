@@ -12,11 +12,10 @@
         "hot": true
       },
       {
-        "icon": "🎟️",
-        "title": "문화비 소득공제",
-        "sub": "회원 소득공제 · 전용 단말기 신청",
-        "url": "https://crm-guide.bodycodi.com/culture_0703_n",
-        "out": true,
+        "icon": "💳",
+        "title": "비페이 한도 · 보증보험",
+        "sub": "한도 · 보증보험 · 정산받는 날",
+        "url": "guides/bpay-settlement/index.html",
         "hot": true
       },
       {
