@@ -190,7 +190,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/index.html#cat-${g.category}">${esc(catTitle)}</a>`}</nav>
+    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
     <section class="ghero">
       <div class="gh-l">
         <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)} · 사용 방법</div>
@@ -223,6 +223,57 @@ function recentGuides(guides, n = 6) {
 }
 const fmtMonth = (m) => { const [y, mo] = m.split('-'); return y + '. ' + Number(mo); };
 
+// ---------- 메뉴별 모아 보기 · 실제 적용 순서 ----------
+const PROBLEM = /안\s*(돼|됩|될|되|보|뜰|뜨|나오|나와|열|떠|올라)|못\s?(해|써|하)|없어요|오류|이상해|이상할|문제가/;
+const isProblem = (g) => PROBLEM.test(g.title) || PROBLEM.test(g.short);
+const isFaq = (g) => g.kind === 'faq' || /[?？]\s*$/.test(g.title.trim()) || /^\(질문\)/.test(g.title.trim());
+// 메뉴 하나의 글을 묶음(순서 묶음 → 문제 해결 → 자주 묻는 질문 → 그 밖의 글)으로 나눈다
+function groupCat(c, list, problems) {
+  const bySlug = new Map(list.map((g) => [g.slug, g]));
+  const used = new Set();
+  const groups = [];
+  (c.flows || []).forEach((fl) => {
+    const items = [];
+    fl.slugs.forEach((sl) => {
+      const g = bySlug.get(sl);
+      if (!g) { if (problems) problems.push(`${c.id}: 순서 묶음 「${fl.title}」의 글 ${sl} 이(가) 이 메뉴에 없음`); return; }
+      if (used.has(sl)) { if (problems) problems.push(`${c.id}: ${sl} 이(가) 순서 묶음에 두 번 들어 있음`); return; }
+      used.add(sl); items.push(g);
+    });
+    if (items.length) groups.push({ title: fl.title, items, needs: fl.needs || [], numbered: true });
+  });
+  const rest = list.filter((g) => !used.has(g.slug));
+  const prob = rest.filter(isProblem), faq = rest.filter((g) => !isProblem(g) && isFaq(g)), other = rest.filter((g) => !isProblem(g) && !isFaq(g));
+  if (prob.length) groups.push({ title: '문제 해결', items: prob, needs: [] });
+  if (faq.length) groups.push({ title: '자주 묻는 질문', items: faq, needs: [] });
+  if (other.length) groups.push({ title: '그 밖의 글', items: other, needs: [] });
+  return groups;
+}
+const orderedGuides = (c, list) => groupCat(c, list).flatMap((x) => x.items);
+
+function categoryPage(c, list, cats) {
+  const groups = groupCat(c, list);
+  const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : id; };
+  const body = groups.map((gr) => `
+    <section class="cp-grp">
+      <h2>${esc(gr.title)}<small>${gr.items.length}편</small></h2>
+      ${gr.needs.length ? `<p class="cp-need">먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
+      <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
+    </section>`).join('');
+  const html = `
+<main class="catpage"><div class="wrap">
+  <nav class="crumb"><a href="../index.html">이용 가이드</a><span>›</span><span>${esc(c.title)}</span></nav>
+  <header class="cp-head">
+    <div class="cp-ic">${c.icon}</div>
+    <h1>${esc(c.title)}</h1>
+    <p class="psub">${esc(c.desc)} · 글 ${list.length}편</p>
+    <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
+  </header>
+  <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
+</div></main>`;
+  return shell({ title: `${c.title} | ${SITE.name}`, desc: c.desc, body: html, depth: 2, page: 'guide' });
+}
+
 function guideHome(guides, cats) {
   const byCat = (id) => guides.filter((g) => g.category === id);
   const newest = recentGuides(guides);
@@ -250,10 +301,10 @@ function guideHome(guides, cats) {
   <section class="wrap blk">
     <div class="bh"><h2>메뉴별로 찾기</h2><span>시험판 · ${guides.length}편</span></div>
     <div class="cats">${cats.map((c) => {
-      const list = byCat(c.id);
+      const list = orderedGuides(c, byCat(c.id));
       return `<div class="cat${list.length ? '' : ' empty'}" id="cat-${c.id}">
-        <div class="ch"><span class="ci">${c.icon}</span><div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></div></div>
-        ${list.length ? `<ul>${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">${esc(g.short)}</a></li>`).join('')}</ul>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
+        <a class="ch" href="${c.id}/index.html"><span class="ci">${c.icon}</span><div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></div></a>
+        ${list.length ? `<ul>${list.slice(0, 5).map((g) => `<li><a href="../guides/${g.slug}/index.html">${esc(g.short)}</a></li>`).join('')}</ul><a class="more" href="${c.id}/index.html">전체 ${list.length}편 보기 ›</a>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
       </div>`;
     }).join('')}
     </div>
@@ -402,6 +453,12 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats));
+  cats.forEach((c) => {
+    const list = guides.filter((g) => g.category === c.id);
+    groupCat(c, list, problems); // 순서 묶음 글 이름 검사
+    fs.mkdirSync(path.join(DIST, 'guide', c.id), { recursive: true });
+    fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats));
+  });
   const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site));

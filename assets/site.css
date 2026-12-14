@@ -348,3 +348,31 @@ main.guide{background:linear-gradient(180deg,#F4F6FC 0,#F4F6FC 560px,#fff 900px)
 .archive>summary:after{content:"▾";float:right;color:var(--ink3)}
 .archive[open]>summary:after{content:"▴"}
 .archive .nboard{margin:0;border-top:1px solid var(--line)}
+
+/* 메뉴별 모아 보기 */
+.cat a.ch{display:flex}
+.cat a.ch:hover b{color:var(--blue)}
+.cat .more{display:block;margin-top:10px;font-size:13px;font-weight:700;color:var(--ink2)}
+.cat .more:hover{color:var(--blue)}
+.catpage{padding-bottom:64px}
+.cp-head{padding:20px 0 8px}
+.cp-ic{font-size:32px;line-height:1}
+.cp-head h1{font-size:32px;font-weight:800;letter-spacing:-.03em;margin-top:8px}
+.cp-find{display:flex;align-items:center;gap:10px;margin-top:20px;max-width:520px;height:48px;padding:0 14px;border-radius:12px;background:var(--fill);color:var(--ink3)}
+.cp-find:focus-within{box-shadow:0 0 0 2px var(--blue);background:#fff}
+.cp-find input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);outline:0}
+.cp-grp{margin-top:32px}
+.cp-grp h2{font-size:20px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+.cp-grp h2 small{font-size:13px;font-weight:600;color:var(--ink3)}
+.cp-need{margin-top:6px;font-size:13px;color:var(--amber);background:var(--amber-w);border-radius:8px;padding:6px 10px;display:inline-block}
+.cp-need a{font-weight:700;text-decoration:underline}
+.cp-grp ol{list-style:none;margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.cp-grp li a{display:flex;align-items:center;gap:12px;background:var(--page);border-radius:12px;padding:12px 14px}
+.cp-grp li a:hover{background:var(--blue-w)}
+.cp-grp .no{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--blue);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cp-grp .tx{flex:1;min-width:0}
+.cp-grp .tx b{display:block;font-size:15px}
+.cp-grp .tx small{display:block;font-size:13px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-grp li i{flex:none;font-style:normal;color:var(--ink3)}
+.cp-none{margin-top:32px;color:var(--ink3)}
+@media (max-width:600px){.cp-head h1{font-size:26px}.cp-grp h2{font-size:18px}}

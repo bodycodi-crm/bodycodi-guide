@@ -146,4 +146,15 @@
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     links.forEach(function (a) { a.addEventListener('click', function () { if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.toc details').open = false; }); });
   }
+  // 메뉴별 화면: 이 메뉴 안에서만 거르기
+  var cf = document.querySelector('[data-cat-filter]');
+  if (cf) {
+    var lis = document.querySelectorAll('.cp-list li'), grps = document.querySelectorAll('.cp-grp'), none = document.querySelector('.cp-none');
+    cf.addEventListener('input', function () {
+      var ws = cf.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+      lis.forEach(function (li) { var ok = ws.every(function (w) { return li.getAttribute('data-t').indexOf(w) >= 0; }); li.hidden = !ok; if (ok) shown++; });
+      grps.forEach(function (g) { g.hidden = !g.querySelector('li:not([hidden])'); });
+      none.hidden = shown > 0;
+    });
+  }
 })();
