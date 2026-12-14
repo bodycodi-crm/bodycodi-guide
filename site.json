@@ -138,11 +138,11 @@
     },
     {
       "title": "“만료일 일괄 연장” 업데이트",
-      "guide": "expiry-bulk-extend-3cd2"
+      "guide": "expiry-bulk-extend-93b7"
     },
     {
       "title": "결제키오스크 전자계약서 출시!",
-      "guide": "esign-kiosk-contract-34b2"
+      "guide": "kiosk-esign"
     },
     {
       "title": "이용권 일괄 중지 및 결합취소 기능 출시",
@@ -180,11 +180,11 @@
     },
     {
       "title": "네이버 리뷰 포인트 적립 OPEN!",
-      "guide": "naver-review-point-40c2"
+      "guide": "naver-review-point"
     },
     {
       "title": "카드 변경 기능 업데이트!",
-      "guide": "card-change-update-4052"
+      "guide": "card-change"
     },
     {
       "title": "OT 커맨드센터 업데이트 (OT거절 · PT 전환 실패 회원 분리)",
@@ -192,7 +192,7 @@
     },
     {
       "title": "이용권 만료일 일괄 연장 기능 개선 안내",
-      "guide": "expiry-bulk-extend-4062"
+      "guide": "expiry-bulk-extend-93b7"
     },
     {
       "title": "매출실적 담당자 업데이트",
@@ -216,7 +216,7 @@
     },
     {
       "title": "[스케줄러] 월간 보기 기능 오픈!",
-      "guide": "scheduler-month-view-3a32"
+      "guide": "scheduler-monthly"
     },
     {
       "title": "‘오늘의 바디코디 AI 브리핑’ 출시!"

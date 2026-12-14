@@ -7,33 +7,33 @@
  {"id":"member","icon":"👥","title":"회원 관리","desc":"회원 등록 · 검색 · 홀딩 · 문자","flows":[
   {"title":"회원 등록하고 찾기","slugs":["member-register-82a0","member-quick-find","member-search-quick-4102","member-search-holding-4102","member-search-multi-2c72","member-search-both-4102","apartment-community-21b3"]},
   {"title":"문자 · 알림톡 보내기","slugs":["sms-send-guide-db6d","sender-number","sms-sender-reregister-41b2","sms-charge","sms-auto","kakao-alimtalk-send-95ff"]},
-  {"title":"회원앱으로 알리고 혜택 주기","slugs":["notice-board-usage-bd51","app-image-popup-a36e","point-earn","naver-review-point-40c2","naver-review-point"]},
+  {"title":"회원앱으로 알리고 혜택 주기","slugs":["notice-board-usage-bd51","app-image-popup-a36e","point-earn","naver-review-point"]},
   {"title":"매일 챙기기 · 상담 · 영업 관리","slugs":["ai-briefing-launch-3a32","lead-sales-analysis-1fd0","ot-consult-manage-3482","ot-consult-beta-3452","ot-command-center-40d2","ot-reject-followup"]}
  ]},
  {"id":"ticket","icon":"🎫","title":"이용권 · 상품","desc":"상품 만들기 · 판매 · 환불","flows":[
   {"title":"이용권 만들고 설정하기","slugs":["ticket-create","facility-ticket-settings-9100","weekly-limit","golf-timeslot","subscription-pass","subscription-upgrade-3eb2"]},
   {"title":"이용권 판매하기","slugs":["contract-face-esign-2e32","modusign","ticket-sell-onsite-782d","ticket-sales-upgrade-3222","payment-amount-edit-4824"]},
   {"title":"회원이 쉬거나 바꿀 때","slugs":["ticket-hold","hold-auto-extend-3d42","ticket-transfer-c485","voucher-swap-upgrade-4018"]},
-  {"title":"여러 이용권 한꺼번에 처리하기","slugs":["expiry-bulk-extend-93b7","expiry-bulk-extend-3cd2","expiry-bulk-extend-4062","bulk-stop-combine-cancel-2cb2"]}
+  {"title":"여러 이용권 한꺼번에 처리하기","slugs":["expiry-bulk-extend-93b7","bulk-stop-combine-cancel-2cb2"]}
  ]},
  {"id":"reservation","icon":"📅","title":"예약 · 수업","desc":"스케줄러 · 그룹수업 · 출석","flows":[
   {"title":"그룹레슨 시작하기","needs":["ticket"],"slugs":["group-class-register","class-schedule-setup-51c1","group-class-image-seat-1d02","happy-time-class-1c22","group-auto-open-dfd5","group-class-close"]},
   {"title":"그룹레슨 예약 받기","slugs":["reservation-policy","companion-booking","group-waitlist-auto-2462","group-waitlist-cart-2a32","naver-booking-link-2992"]},
-  {"title":"출석하고 운영하기","slugs":["class-attendance","group-weekly-copy-b6d7","group-instructor-change-e031","group-class-bulk-cancel-19a2","scheduler-monthly","scheduler-month-view-3a32"]},
+  {"title":"출석하고 운영하기","slugs":["class-attendance","group-weekly-copy-b6d7","group-instructor-change-e031","group-class-bulk-cancel-19a2","scheduler-monthly"]},
   {"title":"개인레슨 시작하기","needs":["ticket"],"slugs":["pc-private-lesson-5f65","trainer-app-private-519c","duet-lesson-register-857f","personal-lesson-slots-23a1"]}
  ]},
  {"id":"sales","icon":"💳","title":"판매 · 결제","desc":"b.pay · 센터 스토어 · 단말기","flows":[
   {"title":"현장에서 결제 받기","needs":["ticket"],"slugs":["culture-tax-business-38e2","pos-app-guide-3592","tablet-esign-pay-2fe2","kiosk-esign","app-payment-request-9e92","app-bulk-payment-request","payment-terminal"]},
   {"title":"b.pay 시작하기","needs":["ticket"],"slugs":["bpay-link-request-b3cf","product-create-video-ada1","product-edit-video-e1d2","bpay-import-product-59fc","bpay-settlement"]},
   {"title":"링크 · 스토어 · 쿠폰으로 팔기","slugs":["bpay-product-link-3b42","center-store","bpay-product-templates-707a","center-promo-install-8431","coupon-create","coupon-send-video-1f12","coupon-pay-video-3d3d"]},
-  {"title":"판매 뒤 확인하고 고치기","slugs":["bpay-sales-lookup-eab8","sales-refund","card-change-update-4052","card-change"]},
+  {"title":"판매 뒤 확인하고 고치기","slugs":["bpay-sales-lookup-eab8","sales-refund","card-change"]},
   {"title":"바디코디 플러스 (셀러)","slugs":["bodycodi-plus-intro-6d45","plus-center-intro-1a60","plus-program-manage-8128","plus-seller-profile-39e2","plus-seller-display-8c5e"]},
   {"title":"매출 올리는 활용법","slugs":["bpay-sales-boost-1dcf","sales-tips-9dae","summary-fitness-golf-1f12","summary-pilates-yoga-1f22"]}
  ]},
  {"id":"entry","icon":"🚪","title":"출입 · 키오스크","desc":"체크인 · 얼굴인식 · 출입 제어","flows":[
   {"title":"체크인 시작하기","slugs":["checkin-setup","checkin-app-use-a9bc","old-device-checkin-1fa2","checkin-alert-web-1b62","barcode-scanner-5e21"]},
   {"title":"얼굴 · QR 출입문 설정","slugs":["face-qr-checkin","door-control-system-f710","greet-face-device-2e12","suprema-auth-link-31e9","suprema-qr-device-2d62"]},
-  {"title":"결제 키오스크","needs":["ticket"],"slugs":["bodycodi-kiosk-2292","kiosk-qr-payment","esign-kiosk-contract-34b2"]},
+  {"title":"결제 키오스크","needs":["ticket"],"slugs":["bodycodi-kiosk-2292","kiosk-qr-payment"]},
   {"title":"락커 · 골프 타석","slugs":["daily-locker-link-1ca2","locker-auto-assign","locker-auto-extend","golf-screen-image-2d82"]},
   {"title":"출입 기록 보고 처리하기","slugs":["entry-control","entry-denied"]}
  ]},

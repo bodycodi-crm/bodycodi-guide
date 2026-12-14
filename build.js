@@ -314,7 +314,7 @@ function guideHome(guides, cats) {
 }
 
 // ---------- HOME · 소식 · 자주 묻는 질문 ----------
-function mainHome(guides, site) {
+function mainHome(guides, site, cats) {
   const h = site.home;
   const withBanner = guides.filter((g) => g.banner);
   const newest = recentGuides(guides);
@@ -334,7 +334,12 @@ function mainHome(guides, site) {
     <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small>${q.out ? '<i aria-hidden="true">↗</i>' : ''}</a>`).join('')}</div>
   </section>
 
-  ${withBanner.length ? `<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png" alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
+  <section class="wrap quickwrap">
+    <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
+    <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
+  </section>
+
+  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png" alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
 
   <section class="wrap blk">
     <div class="doors">
@@ -461,7 +466,7 @@ function build() {
   });
   const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
-  fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site));
+  fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site, cats));
   fs.mkdirSync(path.join(DIST, 'notice'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
