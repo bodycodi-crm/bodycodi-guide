@@ -19,7 +19,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const strip = (s) => s
   .replace(/<span class="cl">[\s\S]*?<\/span>/g, ' ')
   .replace(/<\/?(p|li|td|th|tr|div|h\d|ol|ul|table|section|figure|details|summary)[^>]*>/g, ' ')
-  .replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  .replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const KEYCAP = /^\s*(\d)️?⃣\s*/; // 1️⃣
 const fmtDate = (d) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}`);
 
@@ -93,7 +93,13 @@ function transformBody(body, slug) {
   body = body.replace(/<p>궁금한 점은[\s\S]*?<\/p>/g, '');
   // 그림
   body = body.replace(/<img\s+src="images\/([^"]+)"(?:\s+alt="([^"]*)")?\s*\/?>/g, (_, f, alt) =>
-    `<figure class="shot"><button class="zoom" type="button" aria-label="크게 보기"><img src="images/${f}" alt="${esc(alt || '화면 캡처')}" loading="lazy"></button></figure>`);
+    `<figure class="shot"><button class="zoom" type="button" aria-label="크게 보기"><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}" loading="lazy"></button></figure>`);
+  // 링크 한 줄만 있는 문단 → 링크 카드(본문과 구분)
+  body = body.replace(/<p>\s*<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, label) => {
+    const out = /^https?:/.test(href);
+    const host = out ? href.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '이용 가이드';
+    return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${out ? '↗' : '→'}</i></a>`;
+  });
   // 표는 휴대폰에서 옆으로 밀리게
   body = body.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
   // 큰 제목 → 장(section)
@@ -108,6 +114,7 @@ function transformBody(body, slug) {
     if (k) { num = k[1]; title = title.replace(KEYCAP, ''); }
     let who = '';
     if (title.includes('|')) { const [a, b] = title.split('|'); who = a.replace(/^\S+\s+/, '').trim(); title = b.trim(); }
+    title = title.replace(/\[([^\[\]]+)\]/g, '$1').trim();
     const id = `s${n}`;
     toc.push({ id, num, title: title.replace(/^[^\p{L}\p{N}「\[(]+/u, '').trim() || title });
     const head = `<h2 id="${id}">${num ? `<span class="sn">${num}</span>` : ''}<span class="st">${esc(title)}</span>${who ? `<span class="who">${esc(who)}</span>` : ''}</h2>`;
@@ -197,7 +204,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
       <div class="gh-l">
         <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)}</div>
         <h1>${heroTitle(g)}</h1>
-        ${intro.title && strip(intro.title).replace(/\s/g, '') !== g.title.replace(/\s/g, '') ? `<p class="hook">${intro.title}</p>` : ''}
+        ${intro.title && strip(intro.title).replace(/[^\p{L}\p{N}]/gu, '') !== g.title.replace(/[^\p{L}\p{N}]/gu, '') ? `<p class="hook">${intro.title}</p>` : ''}
         ${intro.lead ? `<p class="lead">${decorate(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${decorate(p)}</p>`).join('')}
         <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
@@ -209,9 +216,9 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   <div class="wrap cols${toc.length >= 2 ? '' : ' solo'}">
     ${toc.length >= 2 ? `<aside class="toc"><details open><summary>${nSteps >= 2 ? '단계별로 보기' : '이 글의 내용'}</summary>${tocHtml}</details></aside>` : ''}
     <article class="doc">${body}
-      <nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>이전 글</small>${esc(prev.short)}</a>` : '<span></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글</small>${esc(next.short)}</a>` : '<span></span>'}</nav>
     </article>
   </div>
+  <div class="wrap"><nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>‹ 이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글 ›</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav></div>
 </main>`;
   return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png" alt=""></div>` : ''}`);
 }
@@ -352,7 +359,7 @@ function mainHome(guides, site, cats) {
   <section class="wrap blk two">
     <div>
       <div class="bh"><h2>새 소식</h2><a href="notice/index.html">전체 보기 →</a></div>
-      <ul class="nlist">${site.notice.slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(n.title)}</a></li>`).join('')}</ul>
+      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(n.title)}</a></li>`).join('')}</ul>
     </div>
     <div>
       <div class="bh"><h2>새로 나온 사용법</h2></div>
@@ -386,12 +393,28 @@ function archiveBox(old) {
   </details>`;
 }
 
+// 소식 목록: 이어진 글의 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만
+function noticeList(site, guides) {
+  const seen = new Set(), seenT = new Set();
+  const key = (t) => t.replace(/[^\p{L}\p{N}]/gu, '').replace(/^중요공지/, '');
+  const out = [];
+  for (const n of site.notice) {
+    const g = n.guide && guides.find((x) => x.slug === n.guide);
+    if (g && seen.has(g.slug)) continue;
+    if (seenT.has(key(n.title))) continue;
+    if (g) seen.add(g.slug);
+    seenT.add(key(n.title));
+    out.push({ n, d: g ? g.updated : '' });
+  }
+  return out.sort((a, b) => (b.d || '0').localeCompare(a.d || '0')).map((x) => x.n);
+}
+
 function noticePage(guides, site, old) {
   const html = `
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">바디코디 소식</h1>
   <p class="psub">새 기능 · 업데이트 · 중요 공지를 모아 봐요.</p>
-  <ul class="nboard">${site.notice.map((n) => {
+  <ul class="nboard">${noticeList(site, guides).map((n) => {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     return `<li>${g ? `<a href="../guides/${g.slug}/index.html">` : '<div>'}
       <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(n.title)}</div>
