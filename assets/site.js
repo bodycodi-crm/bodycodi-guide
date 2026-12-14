@@ -144,7 +144,13 @@
     }
     var h = document.getElementById(id);
     if (h && h.tagName === 'DETAILS') { h.open = true; h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); return; }
-    if (h) { var s = h.parentNode; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); }
+    if (h) {
+      var s = h.parentNode; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit');
+      // 처음 열 때 브라우저가 주소 끝 자리로 못 가는 경우가 있어 직접 옮김(그림이 다 뜬 뒤 한 번 더)
+      var jump = function () { h.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+      jump();
+      if (document.readyState !== 'complete') window.addEventListener('load', jump, { once: true });
+    }
   }
   window.addEventListener('hashchange', showHash); showHash();
 
