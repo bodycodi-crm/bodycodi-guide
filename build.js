@@ -134,8 +134,8 @@ function indexEntries(guide, bodyHtml) {
 }
 
 // ---------- 틀 ----------
-function shell({ title, desc, body, depth, page }) {
-  const up = depth ? '../'.repeat(depth) : './';
+function shell({ title, desc, body, depth, page, root }) {
+  const up = root || (depth ? '../'.repeat(depth) : './');
   return `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -413,6 +413,18 @@ function faqPage(site, guides) {
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
 
+// 없는 주소에서 CloudFront 가 대신 보여 주는 화면. 어느 깊이의 주소에서도 열리므로 사이트 맨 위(/) 기준 주소를 쓴다.
+// (dist/404.html 을 파일로 바로 열면 그림 · 글꼴이 안 나온다. node serve.js 로 보면 된다)
+function notFoundPage() {
+  const html = `
+<main class="plain"><div class="wrap narrow">
+  <h1 class="ptitle">찾는 페이지가 없어요</h1>
+  <p class="psub">주소가 바뀌었거나 지워진 글이에요. 위 검색 칸이나 이용 가이드 메뉴에서 찾아보세요.</p>
+  <p><a href="/guide/index.html">이용 가이드 전체 보기 →</a></p>
+</div></main>`;
+  return shell({ title: `찾는 페이지가 없어요 | ${SITE.name}`, desc: '찾는 페이지가 없어요', body: html, depth: 0, page: '', root: '/' });
+}
+
 // ---------- 실행 ----------
 function build() {
   rmrf(DIST);
@@ -470,6 +482,7 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
+  fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage());
   site.notice.forEach((n) => index.push({ u: n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html', gt: '바디코디 소식', h: n.title, t: '' }));
   site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + (typeof q === 'string' ? q : q.q), t: '' }));
   site.home.quick.forEach((q) => index.push({ u: q.url, gt: '자주 찾는 바로가기', h: q.title, t: q.sub }));
