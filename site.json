@@ -1,6 +1,6 @@
 {
   "home": {
-    "title": "센터의 성공, 바디코디와 함께!",
+    "title": "센터의 성공, 바디코디와 함께",
     "sub": "1등 회원관리 프로그램, 바디코디의 모든 것!",
     "quick": [
       {
@@ -109,7 +109,7 @@
       "guide": "sms-sender-reregister-41b2"
     },
     {
-      "title": "[오픈베타] OT/상담 특화 기능 출시!",
+      "title": "[오픈베타] OT/상담 특화 기능 출시",
       "guide": "ot-consult-beta-3452"
     },
     {
@@ -129,11 +129,11 @@
       "guide": "group-waitlist-cart-2a32"
     },
     {
-      "title": "GREET 얼굴인식 장비 알아보기!",
+      "title": "GREET 얼굴인식 장비 알아보기",
       "guide": "greet-face-device-2e12"
     },
     {
-      "title": "골프 타석 이미지 교체 기능 출시!",
+      "title": "골프 타석 이미지 교체 기능 출시",
       "guide": "golf-screen-image-2d82"
     },
     {
@@ -141,7 +141,7 @@
       "guide": "expiry-bulk-extend-93b7"
     },
     {
-      "title": "결제키오스크 전자계약서 출시!",
+      "title": "결제키오스크 전자계약서 출시",
       "guide": "kiosk-esign"
     },
     {
@@ -153,7 +153,7 @@
       "guide": "ai-dashboard-update-3282"
     },
     {
-      "title": "「오늘의 바디코디 AI 브리핑」 출시!",
+      "title": "「오늘의 바디코디 AI 브리핑」 출시",
       "guide": "ai-briefing-launch-3a32"
     },
     {
@@ -179,11 +179,11 @@
       "guide": "member-search-both-4102"
     },
     {
-      "title": "네이버 리뷰 포인트 적립 OPEN!",
+      "title": "네이버 리뷰 포인트 적립",
       "guide": "naver-review-point"
     },
     {
-      "title": "카드 변경 기능 업데이트!",
+      "title": "카드 변경 기능 업데이트",
       "guide": "card-change"
     },
     {
@@ -199,7 +199,7 @@
       "guide": "sales-owner-update-4012"
     },
     {
-      "title": "앱 결제 요청 한번에 보내기 업데이트!",
+      "title": "앱 결제 요청 한번에 보내기 업데이트",
       "guide": "app-bulk-payment-request"
     },
     {
@@ -207,7 +207,7 @@
       "guide": "subscription-upgrade-3eb2"
     },
     {
-      "title": "b.pay ‘상품 링크 전송’ 기능 업데이트!",
+      "title": "b.pay ‘상품 링크 전송’ 기능 업데이트",
       "guide": "bpay-product-link-3b42"
     },
     {
@@ -215,11 +215,11 @@
       "guide": "hold-auto-extend-3d42"
     },
     {
-      "title": "[스케줄러] 월간 보기 기능 오픈!",
+      "title": "[스케줄러] 월간 보기 기능 오픈",
       "guide": "scheduler-monthly"
     },
     {
-      "title": "‘오늘의 바디코디 AI 브리핑’ 출시!"
+      "title": "‘오늘의 바디코디 AI 브리핑’ 출시"
     }
   ],
   "faq": [
