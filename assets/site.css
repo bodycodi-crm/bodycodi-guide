@@ -382,7 +382,7 @@ main.guide{background:linear-gradient(180deg,#F4F6FC 0,#F4F6FC 560px,#fff 900px)
 .ghero{grid-template-columns:1fr}
 .ghero .lead{max-width:860px}
 .cols.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
-.stepbar{position:sticky;top:var(--top);z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.stepbar{position:fixed;left:0;right:0;top:var(--top);z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .stepbar .wrap{display:flex;align-items:center;gap:14px;height:48px}
 .stepbar .sb-n{flex:none;font-size:13px;font-weight:700;color:var(--ink3)}
 .stepbar .sb-n b{color:var(--blue);font-size:15px}
@@ -411,14 +411,16 @@ main.guide{background:linear-gradient(180deg,#F4F6FC 0,#F4F6FC 560px,#fff 900px)
 .feat .fi{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:22px;line-height:1;overflow:hidden}
 
 /* 12-14 틀 고침 2 — 글 폭 720(키트) · 그림은 원본보다 안 늘림 · 세로 긴 그림 폭 제한 · 표 밀기 표시 · 단계 제목 줄바꿈 · 검색 결과 위치 표시 */
-main.guide .wrap{max-width:1200px}
+main.guide .wrap{max-width:1120px}
 .cols{grid-template-columns:220px minmax(0,1fr);gap:40px}
 .doc{max-width:none}
-.doc>p,.doc>ul,.doc>ol,.doc>.callout,.doc>.tw,.doc>.linkcard,.doc>details,.doc .sec>p,.doc .sec>ul,.doc .sec>ol,.doc .sec>.callout,.doc .sec>details,.doc .sec>h3,.doc .sec>h2{max-width:720px}
+.doc>*,.doc .sec>*{max-width:720px}
+.doc .sec>.tw{max-width:720px}
 .shot{margin:16px 0 8px}
-.shot .zoom{width:auto;max-width:100%}
-.shot img{width:auto;max-width:100%;height:auto}
-.shot.tall .zoom{max-width:min(100%,380px)!important}
+.shot .zoom{max-width:100%}
+.shot img{max-width:100%;height:auto}
+.shot .zoom.nozoom{cursor:default;box-shadow:0 8px 24px rgba(16,40,110,.08)}
+.shot.tall .zoom{max-width:min(100%,380px)}
 .shot.small .zoom{box-shadow:none}
 .tw{position:relative;background:linear-gradient(to right,#fff 30%,rgba(255,255,255,0)) left/24px 100% no-repeat local,linear-gradient(to left,#fff 30%,rgba(255,255,255,0)) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.14),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.14),transparent) right/10px 100% no-repeat scroll}
 .tw td .ui,.tw th .ui{white-space:normal}
@@ -426,8 +428,22 @@ main.guide .wrap{max-width:1200px}
 .sec h2 .sn{flex:none;margin-top:2px}
 .sec h2 .st{min-width:0}
 .search-res .where{display:block;font-size:11.5px;font-weight:700;color:var(--ink3);margin-bottom:2px}
-.feats{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important}
-@media (max-width:900px){.cols{grid-template-columns:1fr}}
-@media (min-width:901px){.doc .sec>ol>li>.shot,.doc .sec>ul>li>.shot,.doc>ol>li>.shot{width:calc(100% + 172px)}}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.feats>.feat{flex:0 0 calc((100% - (var(--fc,4) - 1) * 14px) / var(--fc,4));min-width:0}
+html:has(.stepbar){scroll-padding-top:calc(var(--top) + 72px)}
+.linkcard{max-width:720px}
+.pn{max-width:720px}
+body{word-break:keep-all;overflow-wrap:anywhere}
+.faq .ans .linkcard,.faq .ans .linkcard *{text-decoration:none}
+.faq .ans a.linkcard{font-weight:400}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.feats>.feat{flex-basis:calc((100% - 14px) / 2)}.feats.odd>.feat{flex-basis:100%}}
+@media (max-width:600px){.feats>.feat,.feats.odd>.feat{flex-basis:100%}}
+@media (min-width:901px){.doc .sec>ol>li>.shot,.doc .sec>ul>li>.shot,.doc>ol>li>.shot{width:calc(100% + 44px);margin-left:-44px}}
 .callout.info{background:var(--blue-ww);color:#14306B;border:1px solid #DCE6FF}.callout.info .cl{color:var(--blue)}
 main.guide .oldnote{margin-top:16px}
+.gbanner{max-width:none;margin-top:16px}
+.shot .zoom.nozoom{cursor:default}
+a .shot .zoom.nozoom,.shot.linkshot .zoom{cursor:pointer}
+.cols>.col{min-width:0}
+.fq-g{font-size:18px;font-weight:800;margin:32px 0 6px;color:var(--ink)}
+.fq-g:first-child{margin-top:8px}

@@ -49,7 +49,7 @@
     });
     out.sort(function (a, b) { return b.s - a.s; });
     var seen = {}, res = [];
-    out.forEach(function (x) { var k = x.e.u || x.e.g; if (seen[k]) return; seen[k] = 1; res.push(x); });
+    out.forEach(function (x) { var mm = x.e.u && /^guides\/([^/]+)\//.exec(x.e.u); var k = mm ? mm[1] : (x.e.u || x.e.g); if (seen[k]) return; seen[k] = 1; res.push(x); });
     return res.slice(0, 20);
   }
 
@@ -123,8 +123,12 @@
   var lb = document.querySelector('.lightbox');
   var lbImg = lb.querySelector('img');
   function closeLb() { lb.hidden = true; }
-  document.querySelectorAll('.shot .zoom').forEach(function (b) {
-    b.addEventListener('click', function () { var i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt; lb.hidden = false; });
+  document.querySelectorAll('.shot button.zoom').forEach(function (b) {
+    // 눌러도 거의 안 커지는 그림(1.1배 안)은 크게 보기를 막음
+    var im = b.querySelector('img');
+    var chk = function () { if (im.naturalWidth && im.naturalWidth <= im.getBoundingClientRect().width * 1.1) b.classList.add('nozoom'); };
+    if (im.complete) chk(); else im.addEventListener('load', chk);
+    b.addEventListener('click', function () { if (b.classList.contains('nozoom')) return; var i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt; lb.hidden = false; });
   });
   lb.addEventListener('click', closeLb);
 
@@ -187,7 +191,10 @@
     cf.addEventListener('input', function () {
       var ws = cf.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
       lis.forEach(function (li) { var ok = ws.every(function (w) { return li.getAttribute('data-t').indexOf(w) >= 0; }); li.hidden = !ok; if (ok) shown++; });
-      grps.forEach(function (g) { g.hidden = !g.querySelector('li:not([hidden])'); });
+      grps.forEach(function (g) {
+        var vis = g.querySelectorAll('li:not([hidden])').length; g.hidden = !vis;
+        var sm = g.querySelector('h2 small'); if (sm) { var tot = sm.getAttribute('data-n'); sm.textContent = (ws.length && String(vis) !== tot) ? vis + '편 (전체 ' + tot + '편)' : tot + '편'; }
+      });
       none.hidden = shown > 0;
     });
   }

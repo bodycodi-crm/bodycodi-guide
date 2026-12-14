@@ -1,22 +1,95 @@
 // 만든 사이트(dist) 글자 검사 — 같은 문제가 다시 생기지 않게 build.js 끝에서 늘 돈다.
 // 따로 돌리기: node 점검.js   (걸린 것이 있으면 종류 · 쪽 · 예시를 보여 주고 실패로 끝남)
+// 결정 대기(대표님 결정 전이라 손대지 않은 것)는 결정대기.json 에 「검사 이름 → 글 이름 → 까닭」으로 적어 두고,
+// 걸림에서 빼 「결정 대기」 목록(결정대기-목록.md)으로 따로 보여 준다.
 const fs = require('fs');
 const path = require('path');
 const DIST = path.join(__dirname, 'dist');
+const DECISION_FILE = path.join(__dirname, '결정대기.json');
+const decision = fs.existsSync(DECISION_FILE) ? JSON.parse(fs.readFileSync(DECISION_FILE, 'utf8')) : {};
+const waiting = (rule, slug) => !!(decision[rule] && decision[rule][slug]);
 
+const plain = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const norm = (s) => plain(s).replace(/[^\p{L}\p{N}]/gu, '');
+const GENERIC_STEP = /^(자세한\s*내용|내용|안내|자세히|자세히\s*보기|상세\s*내용)$/;
+const BAD_LINK_TEXT = /^(여기|여기를\s*눌러(\s*주세요)?|바로\s?가기|매뉴얼|상세\s*매뉴얼|클릭|링크|이곳|이 링크)$/;
+// 번호 단계와 섞여도 되는 정해진 장 이름
+const FIXED_CHAPTER = /(자주\s*묻는\s*질문|오늘부터\s*바로\s*시작|마무리|참고|문의|알아\s*두|꼭\s*확인)/;
+
+// 글 쪽 한 장 검사 — [이름, 검사 함수(html 또는 글자, 쪽 정보) → 걸린 것 목록, 'text'(글자만 넘김) | 'html', 'guide'(글 쪽에서만)]
 const RULES = [
   ['기호 깨짐(&gt; 등이 글자로 보임)', (h) => h.match(/&amp;(gt|lt|amp|quot|nbsp|#\d+);/g)],
   ['노션 꼴 기호가 남음(\\. \\[ ** 등)', (t) => t.match(/\\[.\-\[\]()*_#>]|\*\*[^*]+\*\*|^#+\s/gm), 'text'],
   ['단계 제목에 대괄호', (h) => h.match(/<span class="st">[^<]*[\[\]][^<]*<\/span>/g)],
   ['링크 말인데 링크가 없음', (h) => (h.match(/<p>[^<]{0,40}(보러\s?가기|자세히\s?(알아)?보기|바로\s?가기|신청하기|확인하기|다운로드)\s*<\/p>/g) || [])],
-  ['노션 주소가 남음', (h) => h.match(/href="https?:\/\/[^"]*notion\.(so|site)[^"]*"/g)],
   ['빈 문단 · 빈 단계', (h) => h.match(/<p>\s*<\/p>|<section class="sec"><h2[^>]*>[\s\S]*?<\/h2>\s*<\/section>/g)],
   ['줄 앞에 남은 > 기호', (h) => h.match(/<(b|span|p|li)>\s*&gt;\s/g)],
   ['제목과 바로 아래 줄이 같은 말', (h) => {
     const t = (h.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1]; const k = (h.match(/<p class="hook">([\s\S]*?)<\/p>/) || [])[1];
-    const n = (s) => s.replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}]/gu, '');
-    return t && k && n(t) === n(k) ? [n(k)] : null; }],
+    return t && k && norm(t) === norm(k) ? [norm(k)] : null; }],
   ['이전 글 · 다음 글 자리가 본문 안', (h) => h.match(/<article class="doc">(?:(?!<\/article>)[\s\S])*class="pn"/g)],
+
+  // ----- 12-14 2차 고침: 다시 심사에서 나온 종류 -----
+  ['단계 제목이 뜻 없는 말(「자세한 내용」 등)', (h) => (h.match(/<span class="st">([^<]*)<\/span>/g) || []).filter((x) => GENERIC_STEP.test(plain(x))), 'html', 'guide'],
+  ['장 끝에 옛 소제목(「숫자. 짧은 글」)이 글줄로 남음', (h) => {
+    const out = [];
+    for (const s of h.split(/(?=<section class="sec">)/).slice(1)) {
+      const ps = [...s.matchAll(/<p>([\s\S]*?)<\/p>\s*(?=<\/section>|$)/g)];
+      const last = ps.length ? plain(ps[ps.length - 1][1]) : '';
+      if (/(^|\s)\d{1,2}\.\s*[^\s.\d][^.]{0,28}$/.test(last) && last.length < 60) out.push(last);
+      // 옛 소제목이 작은 제목(h3)으로 장 끝에 홀로 남은 것(아래에 내용이 없거나 넘어가는 말 한 줄뿐)
+      [...s.matchAll(/<h3>(\d{1,2}\.\s[^<]{1,40})<\/h3>/g)].forEach((t) => {
+        const rest = s.slice(t.index + t[0].length).replace(/<\/section>\s*$/, '');
+        const blocks = rest.match(/<(p|ol|ul|table|figure|div|details|a)\b/g) || [];
+        if (!blocks.length || (blocks.length === 1 && /^\s*<p>[\s\S]{0,80}(안내드릴게요|소개드릴게요|만나볼까요|알아볼까요)[\s\S]*<\/p>\s*$/.test(rest))) out.push(plain(t[1]));
+      });
+    }
+    return out; }, 'html', 'guide'],
+  ['소제목 앞에 손으로 쓴 번호(「1)」)가 남음', (h) => h.match(/<h3>\s*(<b>)?\s*\d{1,2}\)\s/g), 'html', 'guide'],
+  ['머리 상자가 너무 김(문단 4개 넘음 · 400자 넘음)', (h) => { const m = (h.match(/<section class="ghero">[\s\S]*?<\/section>/) || [''])[0]; const ps = m.match(/<p class="(lead|hook)">[\s\S]*?<\/p>/g) || []; const n = plain(ps.filter((x) => /lead/.test(x)).join(' ')).length; return ps.length > 4 || n > 400 ? ['문단 ' + ps.length + ' · ' + n + '자'] : null; }, 'html', 'guide'],
+  ['머리 상자에 단추 모양([ ] 글자)이 있음', (h) => { const m = (h.match(/<section class="ghero">[\s\S]*?<\/section>/) || [''])[0]; return m.match(/<span class="ui">[^<]*<\/span>/g); }, 'html', 'guide'],
+  ['머리 줄이 없는 표(제목 칸 없음)', (h) => (h.match(/<table[\s\S]*?<\/table>/g) || []).filter((t) => !/<th[\s>]/.test(t)), 'html', 'guide'],
+  ['공개판인데 「시험판」 · 「사내 확인용」 글자가 남음(공개 스위치를 끈 뒤에만 걸림)', (h) => /class="trial"/.test(h) ? null : plain((h.match(/<main[\s\S]*<\/footer>/) || [''])[0]).match(/시험판|사내\s*확인용/g)],
+  ['빈 문단(공백 · 줄바꿈뿐)', (h) => h.match(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/g), 'html'],
+  ['단계 번호가 그림 숫자(🔟 등)로 남음', (h) => (h.match(/<span class="st">[^<]*(🔟|[0-9]️⃣)[^<]*<\/span>/g) || []), 'html', 'guide'],
+  ['번호 단계와 번호 없는 장이 섞임', (h, c) => {
+    if (c.archive) return null;
+    const hs = [...h.matchAll(/<h2 id="s\d+">([\s\S]*?)<\/h2>/g)].map((m) => m[1]);
+    // 번호 단계 사이에 번호 없는 장이 끼어들면 걸림(끝에 붙는 마무리 장 · 처음 소개 장은 괜찮음)
+    let seenNum = false, gap = '';
+    for (const x of hs) { const n = /class="sn"/.test(x); if (n && gap) return [gap]; if (n) seenNum = true; else if (seenNum && !FIXED_CHAPTER.test(plain(x))) gap = plain(x); }
+    return null; }, 'html', 'guide'],
+  ['머리 소개 글이 본문 첫 장에 한 번 더 나옴', (h) => {
+    const leads = (h.match(/<p class="(?:lead|hook)">([\s\S]*?)<\/p>/g) || []); const art = (h.match(/<article class="doc">([\s\S]*?)<\/article>/) || [])[1];
+    if (!leads.length || !art) return null; const A = norm(art);
+    const hit = [];
+    leads.forEach((l) => plain(l).split(/(?<=[.!?。요다])\s+/).forEach((sent) => { const k = norm(sent); if (k.length >= 18 && A.includes(k)) hit.push(sent.slice(0, 30)); }));
+    return hit; }, 'html', 'guide'],
+  ['크게 보기 단추가 링크 안에 들어감', (h) => h.match(/<a [^>]*>(?:(?!<\/a>)[\s\S])*?<button class="zoom"/g), 'html'],
+  ['링크 글이 뜻 없는 말(여기 · 바로가기 · 매뉴얼 …)', (h) => (h.match(/<a [^>]*>([\s\S]*?)<\/a>/g) || []).filter((a) => BAD_LINK_TEXT.test(plain(a).replace(/[↗→]/g, '').trim())), 'html', 'guide'],
+  ['「아래 링크」 · 「👉 「글 이름」」 · 「👉 ○○ 바로가기」 줄 뒤에 링크가 없음', (h) => {
+    const art = (h.match(/<article class="doc">([\s\S]*?)<\/article>/) || [])[1] || '';
+    const out = []; const re = /<(p|td|li)>((?:(?!<\/\1>)[\s\S])*?)<\/\1>/g; let m;
+    while ((m = re.exec(art))) {
+      const t = plain(m[2]);
+      if (/<a /.test(m[2]) || /<(p|li|ul|ol|table)\b/.test(m[2])) continue;
+      const hit = /아래\s*(링크|주소)/.test(t) || /^👉\s*[「『].{1,30}[」』]\s*$/.test(t) || /^👉\s*\S.{0,30}(보러\s?가기|하러\s?가기|바로\s?가기|신청하기|다운로드|받으러|열기)\s*$/.test(t);
+      if (!hit) continue;
+      const after = art.slice(m.index + m[0].length, m.index + m[0].length + 1500);
+      const next3 = (after.match(/<(p|a|ul|ol|div|table|figure)\b[\s\S]*?(?=<(p|a|ul|ol|div|table|figure)\b|$)/g) || []).slice(0, 3).join('');
+      if (m[1] === 'td' ? false : /<a |<figure/.test(next3)) continue;
+      out.push(t.slice(0, 40));
+    }
+    return out; }, 'html', 'guide'],
+  ['옛 가이드 · 앱 가이드 · 노션 주소 링크', (h) => h.match(/href="https?:\/\/(?:crm-guide|app-guide)\.bodycodi\.com[^"]*"|href="https?:\/\/[^"]*notion\.(?:so|site|com)[^"]*"/g), 'html'],
+  ['첨부 파일이라 적었는데 받을 링크가 없음', (h) => { const t = plain(h); const m = t.match(/📎\s*(첨부 )?파일[^<]{0,60}/g); return m && !/<a [^>]*href="[^"]*\.(pdf|xlsx?|docx?|hwp|zip)/i.test(h) ? m : null; }, 'html', 'guide'],
+  ['손님 화면에 안쪽 말(운영팀 확인 · 초안)', (h) => (plain((h.match(/<main[\s\S]*<\/main>/) || [''])[0]).match(/운영팀\s*확인|초안\s*안내|사내\s*확인용|\[?초안\]?/g)), 'html'],
+  ['자주 묻는 질문 답이 「○○에서 확인」인데 링크 없음', (h) => (h.match(/<div class="ans">((?:(?!<\/div>)[\s\S])*)<\/div>/g) || []).filter((a) => /(요금\s*안내|가격|소개|신청|상담)\s*(페이지|사이트)에서\s*(자세히\s*)?확인/.test(plain(a)) && !/<a /.test(a)), 'html'],
+  ['지난 소식 글에 단계별 목차 · 단계 막대가 붙음', (h, c) => c.archive && (/<summary>단계별로 보기<\/summary>|class="stepbar"|class="sn"/.test(h)) ? ['단계 표시'] : null, 'html'],
+  ['글이 비어 있음(글자 0 · 그림 0)', (h) => {
+    const art = (h.match(/<article class="doc">([\s\S]*?)<\/article>/) || [])[1] || '';
+    const hero = (h.match(/<section class="ghero">[\s\S]*?<\/section>/) || [''])[0].replace(/<h1>[\s\S]*?<\/h1>|<div class="eyebrow">[\s\S]*?<\/div>|<div class="tags">[\s\S]*?<\/div>/g, '');
+    return plain(art).length === 0 && !/<img /.test(art) && plain(hero).length < 5 && !/class="feats/.test(h) ? ['글자 0 · 그림 0'] : null; }, 'html', 'guide'],
 ];
 
 function walk(d, out = []) {
@@ -24,23 +97,74 @@ function walk(d, out = []) {
   return out;
 }
 
-function check() {
-  const found = {};
+// 검색 색인 · 소식 화면 대조 검사(쪽 단위가 아니라 전체)
+function checkIndex(found) {
+  const add = (name, ex) => { (found[name] = found[name] || []).push(['검색 색인', 1, String(ex).slice(0, 70)]); };
+  const f = path.join(DIST, 'assets', 'search-index.js'); if (!fs.existsSync(f)) return;
+  const idx = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^window\.GUIDE_INDEX=/, '').replace(/;\s*$/, ''));
+  const nbf = path.join(DIST, 'notice', 'index.html');
+  const nb = fs.existsSync(nbf) ? fs.readFileSync(nbf, 'utf8') : '';
+  const shown = new Set([...nb.matchAll(/<div class="nb-t">([\s\S]*?)<\/div>/g)].map((m) => norm(m[1])));
+  const heads = new Set(idx.filter((e) => e.g && !e.a).map((e) => e.g));
+  idx.forEach((e) => {
+    if (/[\[\]]/.test(e.h) || /[\[\]]/.test(e.t || '')) add('검색 색인 제목 · 요약에 [ ] 가 남음', e.h);
+    if (e.gt === '바디코디 소식') {
+      if (!shown.has(norm(e.h))) add('소식 화면에 안 보이는 줄이 검색 색인에 있음', e.h);
+      const m = e.u && e.u.match(/^guides\/([^/]+)\//);
+      if (m && heads.has(m[1])) add('같은 글이 검색 색인에 두 묶음으로 들어감', e.h);
+    }
+  });
+}
+
+function check(opts = {}) {
+  const found = {}, waits = {};
   for (const file of walk(DIST)) {
+    if (/[\\/]assets[\\/]/.test(file)) continue;
     const html = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(DIST, file).replace(/\\/g, '/');
+    const m = rel.match(/^guides\/([^/]+)\/index\.html$/);
+    const ctx = { slug: m ? m[1] : '', key: m ? m[1] : rel, archive: !!m && /지난 소식<\/a><\/nav>/.test(html) };
     const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, '\n');
-    for (const [name, fn, on] of RULES) {
-      const hit = fn(on === 'text' ? text : html);
-      if (hit && hit.length) (found[name] = found[name] || []).push([path.relative(DIST, file), hit.length, String(hit[0]).slice(0, 70)]);
+    for (const [name, fn, on, scope] of RULES) {
+      if (scope === 'guide' && !m) continue;
+      const hit = fn(on === 'text' ? text : html, ctx);
+      if (hit && hit.length) {
+        if (waiting(name, ctx.key)) { (waits[name] = waits[name] || []).push([ctx.key, decision[name][ctx.key]]); continue; }
+        (found[name] = found[name] || []).push([rel, hit.length, String(hit[0]).slice(0, 70)]);
+      }
     }
   }
-  return found;
+  checkIndex(found);
+  // 센터 수 · 회원 수가 글마다 다름 — 결정 대기 묶음으로만 보여 줌(걸림에는 안 셈)
+  const nums = {};
+  const gd = path.join(DIST, 'guides');
+  if (fs.existsSync(gd)) for (const file of walk(gd)) {
+    const t = plain(fs.readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>/g, ''));
+    const slug = path.basename(path.dirname(file));
+    for (const x of t.match(/\d[\d,]{2,}\s*여?\s*(개\s*)?(센터|가맹점)|\d[\d,]*\s*만\s*(명\s*)?(의\s*)?(회원|명)/g) || []) { const k = x.replace(/\s+/g, ''); (nums[k] = nums[k] || new Set()).add(slug); }
+  }
+  const keys = Object.keys(nums);
+  if (keys.length > 1) waits['센터 수 · 회원 수가 글마다 다름'] = keys.map((k) => [[...nums[k]].slice(0, 3).join(' · '), k]);
+  return opts.withWaits ? { found, waits } : found;
+}
+
+function writeWaits(waits) {
+  // 검사 규칙과 상관없이 손으로 적어 둔 결정 대기(「기록용 · …」 이름)도 목록에 합침
+  Object.keys(decision).filter((k) => k.startsWith('기록용')).forEach((k) => { waits[k] = Object.entries(decision[k]); });
+  const wn = Object.keys(waits);
+  const md = ['# 결정 대기 목록 (점검.js 가 만든 것 — 대표님 결정 전이라 손대지 않음 · 걸림에 안 셈)', ''];
+  wn.forEach((n) => { md.push(`## ${n} — ${waits[n].length}건`); waits[n].forEach(([s, ex]) => md.push(`- ${s} — ${ex}`)); md.push(''); });
+  fs.writeFileSync(path.join(__dirname, '결정대기-목록.md'), md.join('\n'));
+  return wn;
 }
 
 if (require.main === module) {
-  const f = check(); const names = Object.keys(f);
-  if (!names.length) { console.log('점검 걸림 0'); return; }
-  for (const n of names) { console.log(`■ ${n} — ${f[n].length}쪽`); f[n].slice(0, 8).forEach(([p, c, ex]) => console.log(`   ${p} (${c}) ${ex}`)); }
-  process.exitCode = 1;
+  const { found: f, waits } = check({ withWaits: true }); const names = Object.keys(f);
+  const wn = writeWaits(waits);
+  if (wn.length) console.log(`결정 대기(걸림에 안 셈) ${wn.length}종 ${wn.reduce((a, n) => a + waits[n].length, 0)}건 — 목록: 결정대기-목록.md`);
+  if (!names.length) { console.log('점검 걸림 0'); } else {
+    for (const n of names) { console.log(`■ ${n} — ${f[n].length}쪽`); f[n].slice(0, 8).forEach(([p, c, ex]) => console.log(`   ${p} (${c}) ${ex}`)); }
+    process.exitCode = 1;
+  }
 }
-module.exports = { check };
+module.exports = { check, writeWaits, RULES };

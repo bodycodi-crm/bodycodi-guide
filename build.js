@@ -21,7 +21,8 @@ const strip = (s) => s
   .replace(/<span class="cl">[\s\S]*?<\/span>/g, ' ')
   .replace(/<\/?(p|li|td|th|tr|div|h\d|ol|ul|table|section|figure|details|summary)[^>]*>/g, ' ')
   .replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const KEYCAP = /^\s*(\d)️?⃣\s*/; // 1️⃣
+const KEYCAP = /^\s*((?:\d\uFE0F?\u20E3|🔟)+)\s*/; // 1️⃣ · 🔟 · 1️⃣1️⃣(= 11)
+const keyNum = (k) => k.replace(/🔟/g, '10').replace(/\D/g, '');
 const fmtDate = (d) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}`);
 
 // 글 조각 안 텍스트에만 적용(태그 속성은 건드리지 않음)
@@ -102,31 +103,48 @@ function parseIntro(intro) {
   return out;
 }
 
-function transformBody(body, slug) {
+function transformBody(body, slug, archive) {
   const toc = [];
   let n = 0;
   // 문단 단위 바꾸기
   body = body.replace(/<p>\s*(⚠️|✅|💡)\s*([\s\S]*?)<\/p>/g, (_, mark, inner) => {
     const kind = mark === '⚠️' ? 'warn' : 'tip';
-    let label = kind === 'warn' ? '꼭 확인해 주세요' : '이렇게 하면 편해요';
     inner = inner.replace(/^알아 두세요\s*·\s*/, '');
+    const pl = strip(inner);
+    // 상자 이름은 내용에 맞게: 짧은 소제목꼴은 상자가 아니라 작은 제목으로 · 예시 · 단서 · 참고 · 편한 방법을 가름
+    if (kind === 'tip' && pl.length < 25 && !/[.요다!?]$/.test(pl)) return `<h3>${inner}</h3>`;
+    let label = '꼭 확인해 주세요';
+    if (kind === 'tip') label = /^예(\)|시|를 들)/.test(pl) ? '예를 들면' : /^(단|다만)[,\s]/.test(pl) ? '알아 두세요' : mark === '✅' ? '참고해 주세요' : '이렇게 하면 편해요';
     return `<div class="callout ${kind}"><span class="cl">${kind === 'warn' ? '⚠️' : '💡'} ${label}</span><div>${inner}</div></div>`;
   });
+  // 손으로 쓴 번호 「1) 」은 소제목 앞에서 떼어 냄(번호가 장마다 다시 시작해 헷갈림)
+  body = body.replace(/<h3>(\s*<b>)?\s*\d{1,2}\)\s*/g, '<h3>$1');
   // 자주 묻는 질문
   body = body.replace(/<p><b>\s*Q\.\s*([\s\S]*?)<\/b><\/p>\s*<p>\s*A\.\s*([\s\S]*?)<\/p>/g, (_, q, a) =>
     `<details class="faq"><summary>${q}</summary><div class="ans">${a}</div></details>`);
   // 마무리 인사 줄(사이트 아래 공통 안내로 대신)
   body = body.replace(/<p>궁금한 점은[\s\S]*?<\/p>/g, '');
   // 그림
-  body = body.replace(/<img\s+src="images\/([^"]+)"(?:\s+alt="([^"]*)")?\s*\/?>/g, (_, f, alt) =>
-    { const sz = imgSize(path.join(CONTENT, slug, 'images', f)); const tall = sz && sz[1] > sz[0] * 1.25; const small = sz && sz[0] < 480;
-    return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${sz[0]}px"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></button></figure>`; });
+  body = body.replace(/<img\s+src="images\/([^"]+)"(?:\s+alt="([^"]*)")?\s*\/?>/g, (all, f, alt, off, whole) =>
+    { // 링크 안 그림은 크게 보기 단추로 감싸지 않음(누르면 링크만)
+    const before = whole.slice(0, off); const inLink = before.lastIndexOf('<a ') > before.lastIndexOf('</a>');
+    const sz = imgSize(path.join(CONTENT, slug, 'images', f)); const tall = sz && sz[1] > sz[0] * 1.25; const small = sz && sz[0] < 480;
+    if (inLink) return `<figure class="shot linkshot${tall ? ' tall' : ''}${small ? ' small' : ''}"><span class="zoom nozoom"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></span></figure>`;
+    return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></button></figure>`; });
   // 링크 한 줄만 있는 문단 → 링크 카드(본문과 구분)
   body = body.replace(/<p>\s*<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, label) => {
     const out = /^https?:/.test(href);
     const host = out ? href.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '이용 가이드';
     return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${out ? '↗' : '→'}</i></a>`;
   });
+  // 머리 줄이 표시된 표(header-row)는 첫 줄을 제목 칸(th)으로 · 비어 있는 제목 칸은 「구분」
+  body = body.replace(/<table([^>]*header-row="true"[^>]*)>([\s\S]*?)<\/table>/g, (all, attrs, inner) => {
+    let done = false;
+    inner = inner.replace(/<tr>([\s\S]*?)<\/tr>/, (tr, cells) => { if (done) return tr; done = true; return '<tr>' + cells.replace(/<td>\s*<\/td>/g, '<td>구분</td>').replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>') + '</tr>'; });
+    return '<table' + attrs + '>' + inner + '</table>';
+  });
+  // 머리 줄 표시가 없어도 첫 칸이 「구분」인 표는 첫 줄을 제목 칸으로
+  body = body.replace(/<table>(\s*<tr>\s*<td>구분<\/td>[\s\S]*?)<\/tr>/g, (all, head) => '<table>' + head.replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>') + '</tr>');
   // 표는 휴대폰에서 옆으로 밀리게
   body = body.replace(/<table(\s[^>]*)?>/g, (t) => '<div class="tw">' + t).replace(/<\/table>/g, '</table></div>');
   // 큰 제목 → 장(section)
@@ -134,11 +152,13 @@ function transformBody(body, slug) {
   const html = parts.map((part) => {
     const m = part.match(/^<h2>([\s\S]*?)<\/h2>/);
     if (!m) return part;
+    // 제목이 「-」 한 글자인 장 = 제목 없는 장(글 하나짜리 단계) — 제목 · 목차 없이 본문만
+    if (strip(m[1]) === '-') return `<section class="sec notitle">${part.slice(m[0].length)}</section>`;
     n++;
     let title = strip(m[1]);
     let num = '';
     const k = title.match(KEYCAP);
-    if (k) { num = k[1]; title = title.replace(KEYCAP, ''); }
+    if (k && !archive) { num = keyNum(k[1]); title = title.replace(KEYCAP, ''); } else if (k) title = title.replace(KEYCAP, '');
     let who = '';
     if (title.includes('|')) { const [a, b] = title.split('|'); who = a.replace(/^\S+\s+/, '').trim(); title = b.trim(); }
     title = title.replace(/\[([^\[\]]+)\]/g, '$1').trim();
@@ -156,7 +176,7 @@ function indexEntries(guide, bodyHtml) {
   const secs = bodyHtml.split(/(?=<section class="sec">)/);
   for (const s of secs) {
     const h = s.match(/<h2 id="(s\d+)">([\s\S]*?)<\/h2>/);
-    if (!h) continue;
+    if (!h) { if (/<section class="sec notitle">/.test(s)) entries.push({ g: guide.slug, gt: guide.short, h: guide.title, a: '', t: strip(s) }); continue; }
     const heading = strip(h[2].replace(/<span class="(who|sn)">[\s\S]*?<\/span>/g, ''));
     // 질문은 하나씩 따로
     const faqs = [...s.matchAll(/<details class="faq"><summary>([\s\S]*?)<\/summary><div class="ans">([\s\S]*?)<\/div><\/details>/g)];
@@ -216,9 +236,18 @@ function heroTitle(g) {
 }
 
 function guidePage(g, intro, body, toc, prev, next, catTitle) {
+  // 머리 상자는 소개글만: [이름]은 단추 모양 대신 굵은 글씨로 · 문단이 길면 넘치는 것은 본문 맨 앞으로
+  const heroDeco = (t) => decorate(t.replace(/\[([^\[\]\n]{1,40})\]/g, '<b>$1</b>'));
+  { let total = (intro.lead ? strip(intro.lead).length : 0); const keep = [];
+    intro.paras.forEach((p, i) => { const len = strip(p).length; if (keep.length < 2 && total + len <= 400) { keep.push(p); total += len; } });
+    const rest = intro.paras.filter((p) => !keep.includes(p));
+    if (rest.length) { body = `<section class="sec notitle">${rest.map((p) => `<p>${decorate(p)}</p>`).join('')}</section>\n` + body; intro.paras = keep; } }
   if (intro.features.length === 1) { const f = intro.features[0]; intro.paras.push(`<b>${esc(f.title)}</b> ${esc(f.desc)}`); intro.features = []; }
+  // 카드 수에 따라 칸 수를 정함(빈 칸 · 외톨이 카드가 안 생기게): 2→2 · 3→3 · 4→4 · 5→5 · 6→3 · 7 이상은 4~5 중 남는 칸이 가장 적은 것
+  const fcols = (n) => { if (n <= 5) return n; if (n === 6) return 3; const full = [4, 3, 5].find((c) => n % c === 0); if (full) return full; return [4, 5, 3].find((c) => n % c !== 1) || 4; };
+  const fc = fcols(intro.features.length);
   const feats = intro.features.length
-    ? `<div class="feats">${intro.features.map((f) => `<div class="feat"><div class="fi">${f.icon}</div><b>${decorate(esc(f.title))}</b><span>${decorate(esc(f.desc))}</span></div>`).join('')}</div>`
+    ? `<div class="feats${intro.features.length % 2 ? ' odd' : ''}" style="--fc:${fc}">${intro.features.map((f) => `<div class="feat"><div class="fi">${f.icon}</div><b>${decorate(esc(f.title))}</b><span>${decorate(esc(f.desc))}</span></div>`).join('')}</div>`
     : '';
   const notes = intro.notes.map((nn) => `<div class="callout warn"><span class="cl">⚠️ 먼저 확인하세요</span><div>${decorate(nn)}</div></div>`).join('');
   const tocHtml = `<ol>${toc.map((t) => `<li><a href="#${t.id}">${t.num ? `<span>${t.num}</span>` : '<span>·</span>'}${esc(t.title)}</a></li>`).join('')}</ol>`;
@@ -228,12 +257,13 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
 <main class="guide">
   <div class="wrap">
     <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    ${g.banner ? `<img class="gbanner" src="banner.png" alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
-        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(catTitle)}</div>
+        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(g.archive ? '지난 소식' : catTitle)}</div>
         <h1>${heroTitle(g)}</h1>
-        ${intro.title && strip(intro.title).replace(/[^\p{L}\p{N}]/gu, '') !== g.title.replace(/[^\p{L}\p{N}]/gu, '') ? `<p class="hook">${intro.title}</p>` : ''}
-        ${intro.lead ? `<p class="lead">${decorate(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${decorate(p)}</p>`).join('')}
+        ${intro.title && strip(intro.title).replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') !== g.title.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') ? `<p class="hook">${heroDeco(intro.title)}</p>` : ''}
+        ${intro.lead ? `<p class="lead">${heroDeco(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${heroDeco(p)}</p>`).join('')}
         <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
     </section>
@@ -244,18 +274,22 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b>단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">‹</button><button type="button" class="sb-next" aria-label="다음 단계">›</button></span></div><i class="sb-fill"></i></div>` : ''}
   <div class="wrap cols${toc.length >= 2 ? '' : ' solo'}">
     ${toc.length >= 2 ? `<aside class="toc"><details open><summary>${nSteps >= 2 ? '단계별로 보기' : '이 글의 내용'}</summary>${tocHtml}</details></aside>` : ''}
+    <div class="col">
     <article class="doc">${body}
     </article>
+    <nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>‹ 이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글 ›</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav>
+    </div>
   </div>
-  <div class="wrap"><nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>‹ 이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글 ›</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav></div>
 </main>`;
-  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive ? 'notice' : 'guide' }).replace('<main class="guide">', `<main class="guide">${g.banner ? `<div class="wrap"><img class="gbanner" src="banner.png" alt="${esc(g.title)}"></div>` : ''}`);
+  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive ? 'notice' : 'guide' });
 }
 
 // 새로 나온 기능 = 원래 노션 이용가이드에 글이 올라온 달(added) 순서 · 같은 달은 노션 글 번호(addedKey · 시간순으로 늘어남) 순 · 최근 6편만
 function recentGuides(guides, n = 6) {
   return guides.filter((g) => g.added).sort((a, b) => b.added.localeCompare(a.added) || (b.addedKey || '').localeCompare(a.addedKey || '')).slice(0, n);
 }
+// 소식 제목의 [머리말] 은 대괄호 없이 「머리말 · 」 로
+const noBr = (t) => String(t).replace(/^\s*\[([^\]]+)\]\s*/, '$1 · ').replace(/[\[\]]/g, '');
 const fmtMonth = (m) => { const [y, mo] = m.split('-'); return y + '. ' + Number(mo); };
 
 // ---------- 메뉴별 모아 보기 · 실제 적용 순서 ----------
@@ -291,7 +325,7 @@ function categoryPage(c, list, cats) {
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : id; };
   const body = groups.map((gr) => `
     <section class="cp-grp">
-      <h2>${esc(gr.title)}<small>${gr.items.length}편</small></h2>
+      <h2>${esc(gr.title)}<small data-n="${gr.items.length}">${gr.items.length}편</small></h2>
       ${gr.needs.length ? `<p class="cp-need">먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
       <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
     </section>`).join('');
@@ -352,7 +386,9 @@ function guideHome(guides, cats) {
 function mainHome(guides, site, cats) {
   const h = site.home;
   const withBanner = guides.filter((g) => g.banner);
-  const newest = recentGuides(guides);
+  // 「새로 나온 사용법」은 같은 줄에 이미 보이는 「새 소식」 글을 빼고 뽑음
+  const shown6 = new Set(noticeList(site, guides).slice(0, 6).map((n) => n.guide));
+  const newest = recentGuides(guides, 30).filter((g) => !shown6.has(g.slug)).slice(0, 6);
   const html = `
 <main class="mhome">
   <section class="mhero"><div class="wrap">
@@ -388,7 +424,7 @@ function mainHome(guides, site, cats) {
   <section class="wrap blk two">
     <div>
       <div class="bh"><h2>새 소식</h2><a href="notice/index.html">전체 보기 →</a></div>
-      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(n.title)}</a></li>`).join('')}</ul>
+      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</a></li>`).join('')}</ul>
     </div>
     <div>
       <div class="bh"><h2>새로 나온 사용법</h2></div>
@@ -417,7 +453,7 @@ function archiveBox(old) {
   <details class="archive" id="archive">
     <summary>지난 소식 <span>${list.length}건</span></summary>
     <ul class="nboard">${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">
-      <div class="nb-t">${esc(g.notice_title || g.short)}</div>
+      <div class="nb-t">${esc(noBr(g.notice_title || g.short))}</div>
       <div class="nb-m"><span>${fmtDate(g.updated)}</span></div></a></li>`).join('')}</ul>
   </details>`;
 }
@@ -440,6 +476,7 @@ function noticeList(site, guides) {
 }
 
 function noticePage(guides, site, old) {
+  const mixed = noticeList(site, guides).some((n) => !(n.guide && guides.find((x) => x.slug === n.guide))); // 딱지가 줄마다 다를 때만 붙임
   const html = `
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">바디코디 소식</h1>
@@ -447,8 +484,8 @@ function noticePage(guides, site, old) {
   <ul class="nboard">${noticeList(site, guides).map((n) => {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     return `<li>${g ? `<a href="../guides/${g.slug}/index.html">` : '<div>'}
-      <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(n.title)}</div>
-      <div class="nb-m">${g ? `<span class="tag">사용법 있음</span><span>${fmtDate(g.updated)}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
+      <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</div>
+      <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtDate(g.updated)}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
     ${g ? '</a>' : '</div>'}</li>`;
   }).join('')}</ul>
   ${archiveBox(old)}
@@ -461,7 +498,7 @@ function faqPage(site, guides) {
 <main class="plain"><div class="wrap narrow">
   <h1 class="ptitle">자주 묻는 질문</h1>
   <p class="psub">도입을 고민하는 센터가 많이 묻는 것들이에요.</p>
-  <div class="doc">${site.faq.map((item, i) => { const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${item.a ? `<p>${esc(item.a)}</p>` : ''}${g ? `<a class="linkcard" href="../guides/${g.slug}/index.html"><span class="lc-t">${esc(g.short)}</span><span class="lc-h">이용 가이드</span><i aria-hidden="true">→</i></a>` : ''}</div></details>`; }).join('')}</div>
+  <div class="doc">${site.faq.map((item, i) => { const gh = item.group && (i === 0 || site.faq[i - 1].group !== item.group) ? `<h2 class="fq-g">${esc(item.group)}</h2>` : ''; const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `${gh}<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${item.a ? `<p>${esc(item.a)}</p>` : ''}${g ? `<a class="linkcard" href="../guides/${g.slug}/index.html"><span class="lc-t">${esc(g.short)}</span><span class="lc-h">이용 가이드</span><i aria-hidden="true">→</i></a>` : ''}</div></details>`; }).join('')}</div>
 </div></main>`;
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
@@ -485,7 +522,8 @@ function build() {
     const raw = fs.readFileSync(path.join(CONTENT, g.slug, 'content.html'), 'utf8');
     const [introRaw, bodyRaw] = splitIntro(raw);
     const intro = parseIntro(introRaw);
-    const { html, toc } = transformBody(bodyRaw, g.slug);
+    const allParas = intro.paras.slice(); // 머리에서 본문으로 옮겨질 문단도 검색에는 넣음
+    const { html, toc } = transformBody(bodyRaw, g.slug, g.archive);
     // 빠진 그림 검사
     for (const m of raw.matchAll(/src="images\/([^"]+)"/g)) {
       if (!fs.existsSync(path.join(CONTENT, g.slug, 'images', m[1]))) problems.push(`${g.slug}: 그림 없음 ${m[1]}`);
@@ -502,7 +540,7 @@ function build() {
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : ''));
     if (g.archive) { index.push({ g: g.slug, gt: '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
-    index.push({ g: g.slug, gt: g.short, h: g.title, a: '', t: [g.summary, strip(intro.lead || ''), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
+    index.push({ g: g.slug, gt: g.short, h: g.title, a: '', t: [g.summary, strip(intro.lead || ''), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
     index.push(...indexEntries(g, html));
   };
   cats.forEach((c) => { const list = orderedGuides(c, guides.filter((g) => g.category === c.id)); list.forEach((g, i) => buildOne(g, i, list)); });
@@ -524,14 +562,22 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
-  site.notice.forEach((n) => index.push({ u: n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html', gt: '바디코디 소식', h: n.title, t: '' }));
+  // 소식 줄은 소식 화면과 같은 목록(noticeList)만 · 같은 글의 머리 조각이 있으면 그 조각에 소식 제목을 덧붙임(같은 글이 두 줄로 안 나옴)
+  noticeList(site, guides).forEach((n) => {
+    const head = n.guide && index.find((e) => e.g === n.guide && !e.a && !e.u);
+    if (head) { if (!head.t.includes(noBr(n.title))) head.t += ' ' + noBr(n.title); return; }
+    index.push({ u: n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html', gt: '바디코디 소식', h: noBr(n.title), t: '' });
+  });
   site.faq.forEach((q, i) => index.push({ u: `faq/index.html#q${i + 1}`, gt: '자주 묻는 질문', h: 'Q. ' + (typeof q === 'string' ? q : q.q), t: (q && q.a) || '' }));
   site.home.quick.forEach((q) => index.push({ u: q.url, gt: '자주 찾는 바로가기', h: q.title, t: q.sub }));
+  // 화면에선 단추 모양으로 바꾸는 [ ] 표시는 검색 제목 · 요약에서 글자만 남김
+  index.forEach((e) => { e.h = e.h.replace(/[\[\]]/g, ''); if (e.t) e.t = e.t.replace(/[\[\]]/g, ''); });
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
   // 만든 쪽 글자 검사(점검.js) — 같은 문제가 다시 생기면 여기서 걸림
-  const found = require('./점검.js').check();
+  const chk = require('./점검.js'); const { found, waits } = chk.check({ withWaits: true }); const wn = chk.writeWaits(waits);
+  if (wn.length) console.log(`결정 대기(걸림에 안 셈) ${wn.length}종 · ${wn.reduce((a, n) => a + waits[n].length, 0)}건 — 결정대기-목록.md`);
   const kinds = Object.keys(found);
   if (kinds.length) { console.log('점검 걸림:'); kinds.forEach((k) => console.log(`  ${k} — ${found[k].length}쪽 (자세히: node 점검.js)`)); process.exitCode = 1; } else console.log('점검 걸림 0');
 }
