@@ -25,6 +25,29 @@ const KEYCAP = /^\s*((?:\d\uFE0F?\u20E3|🔟)+)\s*/; // 1️⃣ · 🔟 · 1️�
 const keyNum = (k) => k.replace(/🔟/g, '10').replace(/\D/g, '');
 const fmtDate = (d) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}`);
 
+// 그림 가로 · 세로를 파일 머리에서 읽는다(PNG · GIF · JPEG). <img> 에 적어 두면 그림이 늦게 읽혀도
+// 자리가 미리 잡혀서, 주소 끝(#...)으로 옮긴 화면이 뒤늦게 밀리지 않는다. 못 읽으면 null.
+function imageSize(file) {
+  let b;
+  try { b = fs.readFileSync(file); } catch (e) { return null; }
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.length >= 10 && b.toString('ascii', 0, 3) === 'GIF') return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    // JPEG: 구간을 건너뛰며 SOF(그림 틀) 표지를 찾는다. C4 · C8 · CC 는 SOF 가 아니다.
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const m = b[i + 1];
+      if (m === 0xff) { i++; continue; }
+      if (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) { i += 2; continue; }
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+const sizeAttr = (file) => { const s = imageSize(file); return s && s.w && s.h ? ` width="${s.w}" height="${s.h}"` : ''; };
+
 // 글 조각 안 텍스트에만 적용(태그 속성은 건드리지 않음)
 function mapText(html, fn) {
   return html.split(/(<[^>]+>)/).map((part) => (part.startsWith('<') ? part : fn(part))).join('');
@@ -190,8 +213,8 @@ function indexEntries(guide, bodyHtml) {
 }
 
 // ---------- 틀 ----------
-function shell({ title, desc, body, depth, page }) {
-  const up = depth ? '../'.repeat(depth) : './';
+function shell({ title, desc, body, depth, page, root }) {
+  const up = root || (depth ? '../'.repeat(depth) : './');
   return `<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8">
@@ -259,7 +282,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
 <main class="guide">
   <div class="wrap">
     <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
-    ${g.banner ? `<img class="gbanner" src="banner.png" alt="${esc(g.title)}">` : ''}
+    ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
         <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(g.archive ? '지난 소식' : catTitle)}</div>
@@ -412,7 +435,7 @@ function mainHome(guides, site, cats) {
     <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
   </section>
 
-  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png" alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
+  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
 
   <section class="wrap blk">
     <div class="doors">
@@ -505,6 +528,18 @@ function faqPage(site, guides) {
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
 
+// 없는 주소에서 CloudFront 가 대신 보여 주는 화면. 어느 깊이의 주소에서도 열리므로 사이트 맨 위(/) 기준 주소를 쓴다.
+// (dist/404.html 을 파일로 바로 열면 그림 · 글꼴이 안 나온다. node serve.js 로 보면 된다)
+function notFoundPage() {
+  const html = `
+<main class="plain"><div class="wrap narrow">
+  <h1 class="ptitle">찾는 페이지가 없어요</h1>
+  <p class="psub">주소가 바뀌었거나 지워진 글이에요. 위 검색 칸이나 이용 가이드 메뉴에서 찾아보세요.</p>
+  <p><a href="/guide/index.html">이용 가이드 전체 보기 →</a></p>
+</div></main>`;
+  return shell({ title: `찾는 페이지가 없어요 | ${SITE.name}`, desc: '찾는 페이지가 없어요', body: html, depth: 0, page: '', root: '/' });
+}
+
 // ---------- 실행 ----------
 function build() {
   rmrf(DIST);
@@ -567,6 +602,7 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
+  fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage());
   // 소식 줄은 소식 화면과 같은 목록(noticeList)만 · 같은 글의 머리 조각이 있으면 그 조각에 소식 제목을 덧붙임(같은 글이 두 줄로 안 나옴)
   noticeList(site, guides).forEach((n) => {
     const head = n.guide && index.find((e) => e.g === n.guide && !e.a && !e.u);

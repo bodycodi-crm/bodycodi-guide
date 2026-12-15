@@ -240,7 +240,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .nb-m{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--ink3)}
 .plain .doc{margin-top:24px;max-width:none}
 .ghome .hhero{padding:44px 0 40px}
-.gbanner{display:block;width:100%;max-width:880px;border-radius:var(--r);margin-top:24px;border:1px solid var(--line)}
+.gbanner{display:block;width:100%;height:auto;max-width:880px;border-radius:var(--r);margin-top:24px;border:1px solid var(--line)}
 
 @media (max-width:900px){
   .top-in{flex-wrap:wrap;height:auto;padding-top:10px}

@@ -1,0 +1,85 @@
+# main 에 올라온 글을 이용 가이드 개발 사이트(https://dev-crm-guide.bodycodi.com)에 올린다.
+# 버킷 · CloudFront · 배포 역할은 infra-terraform 저장소의 terraform/stage-crm-guide 가 만든다.
+# 이 저장소는 공개라 실행 기록도 공개된다. 버킷 이름 · 배포 ID · 역할 ARN 은 GitHub 환경 stage 의 비밀값으로 넣어 기록에서 가린다.
+name: 개발 사이트 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+# 배포가 겹치면 앞의 것이 끝난 뒤에 다음 것을 돌린다. 도중에 끊으면 버킷에 일부만 올라간 채로 남는다.
+concurrency:
+  group: deploy-stage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: dev-crm-guide.bodycodi.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 배포 역할은 이 환경의 job 에서만 맡을 수 있다(OIDC sub ...:environment:stage). 환경 설정에서 배포 가지를 main 하나로 막아 둔다.
+    environment:
+      name: stage
+      url: https://dev-crm-guide.bodycodi.com
+    env:
+      BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+      DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # 빠진 그림이나 가리지 않은 전화번호가 있으면 build.js 가 실패로 끝나 배포하지 않는다.
+      - name: 사이트 만들기
+        run: |
+          node --version
+          node build.js
+
+      - name: 배포 설정 확인
+        env:
+          ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        run: |
+          if [ -z "$ROLE_ARN" ] || [ -z "$BUCKET" ] || [ -z "$DISTRIBUTION_ID" ]; then
+            echo "::error::GitHub 환경 stage 에 비밀값 AWS_DEPLOY_ROLE_ARN · AWS_S3_BUCKET · AWS_CLOUDFRONT_DISTRIBUTION_ID 가 있어야 합니다."
+            exit 1
+          fi
+
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+          mask-aws-account-id: true
+
+      # 올리는 순서: 그림 · 글꼴 → CSS · JS → HTML. 새 HTML 이 아직 안 올라간 그림이나 CSS 를 가리키지 않게 한다.
+      # 그림 · 글꼴은 크기만 비교한다. 체크아웃하면 파일 시각이 모두 지금으로 바뀌어, 시각까지 비교하면 매번 전부(약 450MB) 다시 올린다.
+      # 같은 이름으로 바꾼 그림의 크기가 바이트까지 같으면 올라가지 않는다. 그럴 때는 그림 이름을 바꾼다.
+      - name: 그림 · 글꼴 올리기
+        run: |
+          aws s3 sync dist/ "s3://$BUCKET/" --delete --size-only --no-progress \
+            --exclude "*.html" --exclude "*.css" --exclude "*.js" \
+            --cache-control "public, max-age=3600, s-maxage=31536000"
+
+      # HTML · CSS · JS 는 고쳐도 크기가 같을 수 있어 매번 올린다.
+      - name: CSS · JS 올리기
+        run: |
+          aws s3 sync dist/ "s3://$BUCKET/" --delete --no-progress \
+            --exclude "*" --include "*.css" --include "*.js" \
+            --cache-control "public, max-age=300, s-maxage=31536000"
+
+      - name: HTML 올리기
+        run: |
+          aws s3 sync dist/ "s3://$BUCKET/" --delete --no-progress \
+            --exclude "*" --include "*.html" \
+            --content-type "text/html; charset=utf-8" \
+            --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate"
+
+      # CloudFront 는 위 s-maxage(1년)대로 들고 있으므로, 다 올린 뒤 전부 지워 새 파일을 내보내게 한다.
+      - name: CloudFront 캐시 지우기
+        run: |
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" \
+            --query 'Invalidation.Status' --output text
