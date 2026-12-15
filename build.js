@@ -23,6 +23,8 @@ const strip = (s) => s
   .replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const KEYCAP = /^\s*((?:\d\uFE0F?\u20E3|🔟)+)\s*/; // 1️⃣ · 🔟 · 1️⃣1️⃣(= 11)
 const keyNum = (k) => k.replace(/🔟/g, '10').replace(/\D/g, '');
+// 소식 · 지난 소식은 달까지만(나온 날을 하루 단위로 단정하지 않음 · 12-15 대표님)
+const fmtMonth = (d) => (d || '').replace(/^(\d{4})-(\d{2})(-\d{2})?$/, (_, y, m) => `${y}. ${+m}`);
 const fmtDate = (d) => d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}. ${+m}. ${+dd}`);
 
 // 그림 가로 · 세로를 파일 머리에서 읽는다(PNG · GIF · JPEG). <img> 에 적어 두면 그림이 늦게 읽혀도
@@ -292,7 +294,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
         <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
     </section>
-    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtDate(g.updated)} 무렵에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
+    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtMonth(g.updated)}에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
     ${feats ? `<div class="fhead"><span class="pill">한눈에 보기</span></div>${feats}` : ''}
     ${notes}
   </div>
@@ -315,7 +317,6 @@ function recentGuides(guides, n = 6) {
 }
 // 소식 제목의 [머리말] 은 대괄호 없이 「머리말 · 」 로
 const noBr = (t) => String(t).replace(/^\s*\[([^\]]+)\]\s*/, '$1 · ').replace(/[\[\]]/g, '');
-const fmtMonth = (m) => { const [y, mo] = m.split('-'); return y + '. ' + Number(mo); };
 
 // ---------- 메뉴별 모아 보기 · 실제 적용 순서 ----------
 const PROBLEM = /안\s*(돼|됩|될|되|보|뜰|뜨|나오|나와|열|떠|올라)|못\s?(해|써|하)|없어요|오류|이상해|이상할|문제가/;
@@ -479,7 +480,7 @@ function archiveBox(old) {
     <summary>지난 소식 <span>${list.length}건</span></summary>
     <ul class="nboard">${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">
       <div class="nb-t">${esc(noBr(g.notice_title || g.short))}</div>
-      <div class="nb-m"><span>${fmtDate(g.updated)}</span></div></a></li>`).join('')}</ul>
+      <div class="nb-m"><span>${fmtMonth(g.updated)}</span></div></a></li>`).join('')}</ul>
   </details>`;
 }
 
@@ -516,7 +517,7 @@ function noticePage(guides, site, old) {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     return `<li>${g ? `<a href="../guides/${g.slug}/index.html">` : '<div>'}
       <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</div>
-      <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtDate(noticeDate(n, g))}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
+      <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtMonth(noticeDate(n, g))}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
     ${g ? '</a>' : '</div>'}</li>`;
   }).join('')}</ul>
   ${archiveBox(old)}
