@@ -1,6 +1,6 @@
 {
  "기록용 · 날짜 원본이 없어 못 고침": {
-  "notice/index.html · index.html": "소식 29개 중 9개는 실제로 나온 날 근거(슬랙 공지 · 노션 원본)를 못 찾아 글 고친 날로 표시(있으면 그 글이 목록에 안 나오는 것 포함) — 슬랙으로 확인 필요: member-search-multi-2c72 · group-waitlist-cart-2a32 · greet-face-device-2e12 · golf-screen-image-2d82 · locker-auto-extend · 관리자앱 스케줄 관리 업데이트 · 바디코디 11월 업데이트 안내 · (중요 공지) - 통신 관련 법 변경으로 인한 문자 발신번호 재등록 안내 · ‘오늘의 바디코디 AI 브리핑’ 출시"
+  "notice/index.html · index.html": "12-15 소식 날짜는 달까지만 표시. 슬랙 공지 · 노션 소식 원본으로 19개 확인(12개 고침). 2025-11~2026-01 옛 소식 5개(member-search-multi · group-waitlist-cart · greet · golf · locker)는 노션에 있던 날짜 그대로 — 슬랙 한 줄 대조는 안 함"
  },
  "기록용 · 말투 · 용어 섞임(문체 고칠 목록)": {
   "전체 124쪽 안팎": "대표님 12-15: 그대로 둠 (「~습니다」체 · 「클릭」 · 「가맹점」 · 밑줄 — 확인/문체-고칠목록-01.html 에 목록만 남김)"
