@@ -13,6 +13,7 @@
       },
       {
         "icon": "💳",
+        "ic": "receipt",
         "title": "비페이 한도 · 보증보험",
         "sub": "한도 · 보증보험 · 정산받는 날",
         "url": "guides/bpay-settlement/index.html",

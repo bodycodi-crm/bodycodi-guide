@@ -72,23 +72,45 @@
   var layer = document.querySelector('.search-layer');
   var input = layer.querySelector('input');
   var res = layer.querySelector('.search-res');
+  var clr = layer.querySelector('.sclear');
   var sel = -1;
+  var ENT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H5M9 11l-4 4 4 4"/></svg>';
 
+  // 결과 꼬리표: 단계 번호 · 질문 · 글 처음
+  function tagOf(e) {
+    if (e.n) return e.n + '단계';
+    if (e.a && /-q\d+$/.test(e.a)) return '질문';
+    if (e.old) return '지난 소식';
+    if (!e.a && !e.u) return '글 처음';
+    return '';
+  }
+  function pick(i) {
+    var items = res.querySelectorAll('a');
+    sel = Math.max(0, Math.min(items.length - 1, i));
+    items.forEach(function (a, k) { a.classList.toggle('sel', k === sel); });
+    if (items[sel]) items[sel].scrollIntoView({ block: 'nearest' });
+  }
   function render() {
     var q = input.value;
+    if (clr) clr.hidden = !q;
     sel = -1;
     if (!q.trim()) { res.innerHTML = '<p class="hint">하고 싶은 일을 그대로 적어 보세요. 예: 「만료 예정 회원」, 「한 명이 못 오면」, 「스토어 주소」</p>'; return; }
     var r = search(q), ws = tokens(q);
-    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터(02-2676-6060)로 문의해 주세요.</p>'; return; }
-    var html = '', last = '';
+    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q.trim()) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터(02-2676-6060)로 문의해 주세요.</p>'; return; }
+    var html = '<p class="scount">「' + escH(q.trim()) + '」 결과 <b>' + r.length + '</b>개</p>', last = '';
     r.forEach(function (x) {
       var e = x.e;
       var href = e.u ? (/^https?:/.test(e.u) ? e.u : ROOT + e.u) : ROOT + 'guides/' + e.g + '/index.html' + (e.a ? '#' + e.a : '');
-      var where = e.old ? '지난 소식' : e.u ? e.gt : (e.a ? e.gt + ' › 단계' : '이용 가이드');
-      html += '<a href="' + href + '"><small class="where">' + escH(where) + '</small><b>' + mark(e.h, ws) + '</b><span>' + snippet(e.t, ws) + '</span></a>';
+      var where = e.old ? '지난 소식' : e.u ? e.gt : (e.a ? e.gt : '이용 가이드');
+      if (where !== last) { html += '<p class="grp">' + escH(where) + '</p>'; last = where; }
+      var tg = tagOf(e);
+      html += '<a href="' + href + '"><span class="sr-t"><b>' + mark(e.h, ws) + '</b>' + (tg ? '<em>' + tg + '</em>' : '') + '<kbd class="ent">' + ENT + '</kbd></span><span class="sr-s">' + snippet(e.t, ws) + '</span></a>';
     });
     res.innerHTML = html;
+    pick(0); res.scrollTop = 0;
   }
+  // 고른 결과로 갈 때 찾은 말을 넘겨, 도착한 자리에 「검색한 곳」 꼬리표를 붙임
+  function remember() { try { sessionStorage.setItem('guide-q', input.value.trim()); } catch (er) {} }
   function open(q) {
     layer.hidden = false; document.documentElement.style.overflow = 'hidden';
     if (q != null) input.value = q;
@@ -98,19 +120,18 @@
 
   document.querySelectorAll('[data-open-search]').forEach(function (b) { b.addEventListener('click', function () { open(); }); });
   document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { open(b.getAttribute('data-q')); }); });
-  layer.querySelector('[data-close-search]').addEventListener('click', close);
+  layer.querySelectorAll('[data-close-search]').forEach(function (b) { b.addEventListener('click', close); });
   layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
-  res.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+  res.addEventListener('click', function (e) { if (e.target.closest('a')) { remember(); close(); } });
+  if (clr) clr.addEventListener('click', function () { input.value = ''; render(); input.focus(); });
   input.addEventListener('input', render);
   input.addEventListener('keydown', function (e) {
     var items = res.querySelectorAll('a');
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
-      items.forEach(function (a, i) { a.classList.toggle('sel', i === sel); });
-      if (items[sel]) items[sel].scrollIntoView({ block: 'nearest' });
+      pick(sel + (e.key === 'ArrowDown' ? 1 : -1));
     } else if (e.key === 'Enter') {
-      var t = items[sel >= 0 ? sel : 0]; if (t) { close(); location.href = t.href; }
+      var t = items[sel >= 0 ? sel : 0]; if (t) { remember(); close(); location.href = t.href; }
     }
   });
   document.addEventListener('keydown', function (e) {
@@ -122,13 +143,21 @@
   // 그림 크게 보기
   var lb = document.querySelector('.lightbox');
   var lbImg = lb.querySelector('img');
+  var lbT = lb.querySelector('.lb-t');
   function closeLb() { lb.hidden = true; }
   document.querySelectorAll('.shot button.zoom').forEach(function (b) {
     // 눌러도 거의 안 커지는 그림(1.1배 안)은 크게 보기를 막음
     var im = b.querySelector('img');
     var chk = function () { if (im.naturalWidth && im.naturalWidth <= im.getBoundingClientRect().width * 1.1) b.classList.add('nozoom'); };
     if (im.complete) chk(); else im.addEventListener('load', chk);
-    b.addEventListener('click', function () { if (b.classList.contains('nozoom')) return; var i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt; lb.hidden = false; });
+    b.addEventListener('click', function () {
+      if (b.classList.contains('nozoom')) return;
+      var i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt;
+      // 아래 이름: 그림이 있는 장 제목(번호 있으면 「N단계 · 」)
+      var sec = b.closest('.sec'), sn = sec && sec.querySelector('h2 .sn'), st = sec && sec.querySelector('h2 .st');
+      if (lbT) lbT.textContent = st ? (sn ? sn.textContent + '단계 · ' : '') + st.textContent : '';
+      lb.hidden = false;
+    });
   });
   lb.addEventListener('click', closeLb);
 
@@ -147,10 +176,16 @@
     if (h && h.tagName === 'DETAILS') { h.open = true; h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); return; }
     if (h) {
       var s = h.parentNode; s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit');
+      var q = ''; try { q = sessionStorage.getItem('guide-q') || ''; sessionStorage.removeItem('guide-q'); } catch (er) {}
+      var old = s.querySelector('.hit-tag'); if (old) old.remove();
+      if (q && s.classList.contains('sec')) {
+        var tg = document.createElement('span'); tg.className = 'hit-tag'; tg.textContent = '검색한 곳 · 「' + q + '」';
+        s.insertBefore(tg, s.firstChild); setTimeout(function () { tg.remove(); }, 4600);
+      }
       // 처음 열 때 브라우저가 주소 끝 자리로 못 가는 경우가 있어 직접 옮김(그림이 다 뜬 뒤 한 번 더)
       // 같은 쪽 안에서 주소만 바뀐 때(hashchange)는 브라우저가 옮기므로 건드리지 않음 — 두 번 옮기면 지나침
       if (first) {
-        var jump = function () { var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; if (Math.abs(h.getBoundingClientRect().top - pad) > 12 && document.documentElement.scrollHeight - innerHeight - scrollY > 4) h.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+        var jump = function () { var pad = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(h).scrollMarginTop) || 0); if (Math.abs(h.getBoundingClientRect().top - pad) > 12 && document.documentElement.scrollHeight - innerHeight - scrollY > 4) h.scrollIntoView({ block: 'start', behavior: 'instant' }); };
         var root = document.documentElement; root.style.scrollBehavior = 'auto'; // 처음 자리 잡는 동안은 부드러운 이동 끔
         var go = function () { jump(); setTimeout(jump, 300); setTimeout(function () { jump(); root.style.scrollBehavior = ''; }, 800); };
         if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });

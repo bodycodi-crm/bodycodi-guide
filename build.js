@@ -3,6 +3,7 @@
 // 글 원본: content/<slug>/guide.json + content.html + images/
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const ROOT = __dirname;
 const CONTENT = path.join(ROOT, 'content');
@@ -15,6 +16,77 @@ const SITE = {
   kakao: 'https://pf.kakao.com/_WaLZC/chat',
   trial: false, // 12-15 대표님: 시험판 표시 끔(true 면 다시 보임) → 「시험판」 표시가 모두 사라짐
 };
+
+// ---------- 선 아이콘 (12-15 리디자인 · 이모지 대신 · 24 칸 기준 선 그림) ----------
+const ICON = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  chat: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-4.8A8.5 8.5 0 1 1 21 11.5z"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', right: '<path d="M9 6l6 6-6 6"/>', left: '<path d="M15 6l-6 6 6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  book: '<path d="M2.5 5H8a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2.5zM21.5 5H16a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h6.5z"/>',
+  bell: '<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5"/><path d="M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  zoom: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  ticket: '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v1.5M14.5 11.25v1.5M14.5 15v1.5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  calcheck: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  door: '<path d="M5 21h14M7 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M14 12h.01"/>',
+  mobile: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  chart: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  filedown: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>',
+  file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1-3-5-4-5-1.5S10 8 12 8zM12 8c1-3 5-4 5-1.5S14 8 12 8z"/>',
+  store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 11v9h14v-9M10 20v-5h4v5"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  adown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  enter: '<path d="M20 5v7a3 3 0 0 1-3 3H5M9 11l-4 4 4 4"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  repeat: '<path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  cart: '<path d="M3 4h2.5l2.2 11h10.6L20.5 7H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.4-2.5-1.2M12 6.5V8M12 16v1.5"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  box: '<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+  camera: '<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  shield: '<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+  edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+};
+const ic = (name, size = 20, sw = 1.9) => `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.check}</svg>`;
+// 메뉴 아이콘은 메뉴 이름으로 · 바로가기 · 글 머리 카드는 원고의 이모지를 비슷한 선 아이콘으로(없으면 체크)
+const CAT_IC = { start: 'flag', member: 'users', ticket: 'ticket', reservation: 'calendar', sales: 'card', entry: 'door', app: 'mobile', report: 'chart' };
+const EMOJI_IC = Object.fromEntries(Object.entries({
+  mobile: '📱📲', calendar: '📅🗓️☀️', calcheck: '✅☑️', chat: '💬', monitor: '🖥️🖱️', card: '💳', user: '🙋👤🧑‍🏫🧘💪', users: '👥🤝🪑',
+  sliders: '⚙️🔧🛠️', search: '🔎🔍', clipboard: '📋🗂️📏', lock: '🔑🔐🔒', receipt: '🧾', repeat: '🔁🔄♻️↩️', clock: '⏰⏱️⏳⏸️',
+  file: '📄📑', edit: '📝✏️✍️', chart: '📊📉🔢', target: '🎯', grid: '🧩🧱', bell: '🔔', cart: '🛒', store: '🛍️', ticket: '🏷️🎫🎟️',
+  door: '🚪', ban: '🚫🙅', coin: '💰', gift: '🎁🎂', mail: '✉️📨📮', filedown: '📥', box: '📦🧳', camera: '📷', star: '⭐', link: '🔗',
+  home: '🏠🏢', flag: '🧭🚀', shield: '🛡️', alert: '🚦⚠️', arrow: '➡️▶️', book: '📘📚', help: '❓', bulb: '💡🎨⚡',
+}).flatMap(([k, s]) => [...new Intl.Segmenter().segment(s)].map((x) => [x.segment.replace(/️/g, ''), k])));
+const emojiIc = (e) => EMOJI_IC[String(e || '').replace(/️/g, '')] || 'check';
+// 형광펜 밑줄: 글 안의 한 말에만(없으면 그대로)
+const hlWord = (text, word, cls = 'hl') => { const t = esc(text), w = esc(word || ''); const i = w ? t.indexOf(w) : -1; return i < 0 ? t : `${t.slice(0, i)}<em class="${cls}">${w}</em>${t.slice(i + w.length)}`; };
+const searchField = (label, btn = true) => `<button class="bigsearch" type="button" data-open-search>${ic('search', 22, 2)}<span>${esc(label)}</span>${btn ? '<em>찾기</em>' : ''}</button>`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (s) => s
@@ -140,7 +212,7 @@ function transformBody(body, slug, archive) {
     if (kind === 'tip' && pl.length < 25 && !/[.요다!?]$/.test(pl)) return `<h3>${inner}</h3>`;
     let label = '꼭 확인해 주세요';
     if (kind === 'tip') label = /^예(\)|시|를 들)/.test(pl) ? '예를 들면' : /^(단|다만)[,\s]/.test(pl) ? '알아 두세요' : mark === '✅' ? '참고해 주세요' : '이렇게 하면 편해요';
-    return `<div class="callout ${kind}"><span class="cl">${kind === 'warn' ? '⚠️' : '💡'} ${label}</span><div>${inner}</div></div>`;
+    return `<div class="callout ${kind}"><span class="cl">${ic(kind === 'warn' ? 'alert' : 'bulb', 18, 2)}${label}</span><div>${inner}</div></div>`;
   });
   // 손으로 쓴 번호 「1) 」은 소제목 앞에서 떼어 냄(번호가 장마다 다시 시작해 헷갈림)
   body = body.replace(/<h3>(\s*<b>)?\s*\d{1,2}\)\s*/g, '<h3>$1');
@@ -155,14 +227,14 @@ function transformBody(body, slug, archive) {
     const before = whole.slice(0, off); const inLink = before.lastIndexOf('<a ') > before.lastIndexOf('</a>');
     const sz = imgSize(path.join(CONTENT, slug, 'images', f)); const tall = sz && sz[1] > sz[0] * 1.25; const small = sz && sz[0] < 480;
     if (inLink) return `<figure class="shot linkshot${tall ? ' tall' : ''}${small ? ' small' : ''}"><span class="zoom nozoom"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></span></figure>`;
-    return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></button></figure>`; });
+    return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"><span class="zi" aria-hidden="true">${ic('zoom', 20)}</span></button></figure>`; });
   // 링크 한 줄만 있는 문단 → 링크 카드(본문과 구분)
   body = body.replace(/<p>\s*<a\s+href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, attrs, label) => {
     // 받는 파일(files/…) — 「파일 받기」 · ↓ · 원래 이름으로 받게(download)
-    if (/^files\//.test(href)) { const dl = (attrs.match(/download="([^"]*)"/) || [])[1]; return `<a class="linkcard" href="${href}" download${dl ? `="${dl}"` : ''}><span class="lc-t">${label}</span><span class="lc-h">파일 받기</span><i aria-hidden="true">↓</i></a>`; }
+    if (/^files\//.test(href)) { const dl = (attrs.match(/download="([^"]*)"/) || [])[1]; return `<a class="linkcard" href="${href}" download${dl ? `="${dl}"` : ''}><span class="lc-t">${label}</span><span class="lc-h">파일 받기</span><i aria-hidden="true">${ic('adown', 18, 2)}</i></a>`; }
     const out = /^https?:/.test(href);
     const host = out ? href.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '이용 가이드';
-    return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${out ? '↗' : '→'}</i></a>`;
+    return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${ic(out ? 'ext' : 'arrow', 18, 2)}</i></a>`;
   });
   // 머리 줄이 표시된 표(header-row)는 첫 줄을 제목 칸(th)으로 · 비어 있는 제목 칸은 「구분」
   body = body.replace(/<table([^>]*header-row="true"[^>]*)>([\s\S]*?)<\/table>/g, (all, attrs, inner) => {
@@ -189,9 +261,10 @@ function transformBody(body, slug, archive) {
     let who = '';
     if (title.includes('|')) { const [a, b] = title.split('|'); who = a.replace(/^\S+\s+/, '').trim(); title = b.trim(); }
     title = title.replace(/\[([^\[\]]+)\]/g, '$1').trim();
+    title = title.replace(/^[^\p{L}\p{N}「\[(]+/u, '').trim() || title; // 제목 앞 이모지는 목차처럼 떼고 보임(12-15 리디자인)
     const id = `s${n}`;
-    toc.push({ id, num, title: title.replace(/^[^\p{L}\p{N}「\[(]+/u, '').trim() || title });
-    const head = `<h2 id="${id}">${num ? `<span class="sn">${num}</span>` : ''}<span class="st">${esc(title)}</span>${who ? `<span class="who">${esc(who)}</span>` : ''}</h2>`;
+    toc.push({ id, num, title });
+    const head = `<h2 id="${id}">${num ? `<span class="sn">${num}</span>` : ''}<span class="st">${esc(title)}</span>${who ? `<span class="who">${ic('user', 14, 2)}${esc(who)}</span>` : ''}</h2>`;
     return `<section class="sec">${head}${part.slice(m[0].length)}</section>`;
   }).join('\n');
   return { html: decorate(html), toc };
@@ -209,7 +282,8 @@ function indexEntries(guide, bodyHtml) {
     const faqs = [...s.matchAll(/<details class="faq"><summary>([\s\S]*?)<\/summary><div class="ans">([\s\S]*?)<\/div><\/details>/g)];
     faqs.forEach((f, i) => entries.push({ g: guide.slug, gt: guide.short, h: 'Q. ' + strip(f[1]), a: `${h[1]}-q${i + 1}`, t: strip(f[2]) }));
     const rest = s.replace(/<details class="faq">[\s\S]*?<\/details>/g, '');
-    entries.push({ g: guide.slug, gt: guide.short, h: heading, a: h[1], t: strip(rest.replace(/<h2[\s\S]*?<\/h2>/, '')) });
+    const sn = (h[2].match(/<span class="sn">(\d+)<\/span>/) || [])[1];
+    entries.push({ g: guide.slug, gt: guide.short, h: heading, a: h[1], t: strip(rest.replace(/<h2[\s\S]*?<\/h2>/, '')), ...(sn ? { n: +sn } : {}) });
   }
   return entries;
 }
@@ -233,19 +307,20 @@ function shell({ title, desc, body, depth, page, root }) {
 <header class="top"><div class="top-in">
   <a class="brand" href="${up}index.html"><img class="logo" src="${up}assets/brand/bodycodi.svg" alt="바디코디"><span class="bt">이용 가이드</span></a>
   ${SITE.trial ? '<span class="trial">시험판</span>' : ''}
-  <nav class="gnb">${[['home', 'index.html', 'HOME'], ['notice', 'notice/index.html', '바디코디 소식'], ['guide', 'guide/index.html', '이용 가이드'], ['faq', 'faq/index.html', '자주 묻는 질문']].map(([k, h, t]) => `<a href="${up}${h}"${k === page ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-  <button class="sbtn" type="button" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>무엇이든 찾아보세요</span><kbd>/</kbd></button>
+  <nav class="gnb">${[['home', 'index.html', 'HOME', 'b'], ['notice', 'notice/index.html', '바디코디 소식', 'o'], ['guide', 'guide/index.html', '이용 가이드', 'b'], ['faq', 'faq/index.html', '자주 묻는 질문', 'g']].map(([k, h, t, c]) => `<a href="${up}${h}"${k === page ? ` class="on k-${c}" aria-current="page"` : ''}>${t}</a>`).join('')}</nav>
+  <button class="sbtn" type="button" data-open-search aria-label="검색">${ic('search', 18, 2)}<span>무엇이든 찾아보세요</span><kbd>/</kbd></button>
 </div></header>
 ${body}
 <footer class="foot"><div class="foot-in">
-  <div><b>궁금한 점은 바디코디 고객센터로 문의해 주세요.</b><div class="contact"><a href="tel:${SITE.phone.replace(/-/g, '')}">📲 ${SITE.phone}</a><a href="${SITE.kakao}" target="_blank" rel="noopener">💬 카카오톡 상담</a></div></div>
+  <div><b>궁금한 점은 바디코디 고객센터로 문의해 주세요.</b><div class="contact"><a class="obtn" href="tel:${SITE.phone.replace(/-/g, '')}">${ic('phone', 17)}${SITE.phone}</a><a class="obtn" href="${SITE.kakao}" target="_blank" rel="noopener">${ic('chat', 17)}카카오톡 상담</a></div></div>
   <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
 </div></footer>
 <div class="search-layer" hidden><div class="search-box" role="dialog" aria-label="가이드 검색">
-  <div class="search-in"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="예: 만료 예정 회원, 동반 예약 차감, 스토어 QR" autocomplete="off"><button type="button" class="close" data-close-search>닫기</button></div>
+  <div class="search-in"><button type="button" class="sback" data-close-search aria-label="닫기">${ic('left', 24, 2)}</button><label class="sfield">${ic('search', 22, 2)}<input type="search" placeholder="예: 만료 예정 회원, 동반 예약 차감, 스토어 QR" autocomplete="off" aria-label="찾을 말"><button type="button" class="sclear" aria-label="지우기" hidden>${ic('x', 13, 2.6)}</button></label><span class="sdiv" aria-hidden="true"></span><button type="button" class="close" data-close-search>닫기<kbd>esc</kbd></button></div>
   <div class="search-res"></div>
+  <div class="search-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>고르기</span><span><kbd>${ic('enter', 13, 2)}</kbd>열기</span><span><kbd>esc</kbd>닫기</span></div>
 </div></div>
-<div class="lightbox" hidden><img alt=""><button type="button" class="close">닫기 ✕</button></div>
+<div class="lightbox" hidden><figure><img alt=""><figcaption><b class="lb-t"></b><span>바깥을 누르거나 esc를 누르면 닫혀요</span></figcaption></figure><button type="button" class="close">${ic('x', 20, 2.2)}닫기</button></div>
 <script src="${up}assets/search-index.js"></script>
 <script src="${up}assets/site.js"></script>
 </body></html>`;
@@ -274,37 +349,38 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const fcols = (n) => { if (n <= 5) return n; if (n === 6) return 3; const full = [4, 3, 5].find((c) => n % c === 0); if (full) return full; return [4, 5, 3].find((c) => n % c !== 1) || 4; };
   const fc = fcols(intro.features.length);
   const feats = intro.features.length
-    ? `<div class="feats${intro.features.length % 2 ? ' odd' : ''}" style="--fc:${fc}">${intro.features.map((f) => `<div class="feat"><div class="fi">${f.icon}</div><b>${decorate(esc(f.title))}</b><span>${decorate(esc(f.desc))}</span></div>`).join('')}</div>`
+    ? `<div class="feats${intro.features.length % 2 ? ' odd' : ''}" style="--fc:${fc}">${intro.features.map((f) => `<div class="feat"><div class="fi">${ic(emojiIc(f.icon), 22)}</div><b>${decorate(esc(f.title))}</b><span>${decorate(esc(f.desc))}</span></div>`).join('')}</div>`
     : '';
-  const notes = intro.notes.map((nn) => `<div class="callout warn"><span class="cl">⚠️ 먼저 확인하세요</span><div>${decorate(nn)}</div></div>`).join('');
-  const tocHtml = `<ol>${toc.map((t) => `<li><a href="#${t.id}">${t.num ? `<span>${t.num}</span>` : '<span>·</span>'}${esc(t.title)}</a></li>`).join('')}</ol>`;
+  const notes = intro.notes.map((nn) => `<div class="callout warn"><span class="cl">${ic('alert', 18, 2)}먼저 확인하세요</span><div>${decorate(nn)}</div></div>`).join('');
+  const tocHtml = `<ol>${toc.map((t) => `<li><a href="#${t.id}">${t.num ? `<span>${t.num}</span>` : '<span class="d"></span>'}${esc(t.title)}</a></li>`).join('')}</ol>`;
   const nSteps = toc.filter((t) => t.num).length;
   const steps = toc.map((t) => `<li><a href="#${t.id}"><span class="no${t.num ? '' : ' q'}">${t.num || (/질문/.test(t.title) ? 'Q' : '·')}</span><span class="tx">${esc(t.title)}</span><i aria-hidden="true">›</i></a></li>`).join('');
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
-    ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
-    <section class="ghero">
+    ${g.banner ? `<img class="gbanner gb-m" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
+    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a>${ic('right', 14, 2)}<a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a>${ic('right', 14, 2)}<a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    <section class="ghero${g.banner ? ' has-banner' : ''}">
       <div class="gh-l">
-        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(g.archive ? '지난 소식' : catTitle)}</div>
+        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}<span class="ek">${esc(g.archive ? '지난 소식' : catTitle)}</span></div>
         <h1>${heroTitle(g)}</h1>
         ${intro.title && strip(intro.title).replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') !== g.title.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') ? `<p class="hook">${heroDeco(intro.title)}</p>` : ''}
         ${intro.lead ? `<p class="lead">${heroDeco(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${heroDeco(p)}</p>`).join('')}
-        <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
+        <div class="tags">${g.audience.map((a) => `<span class="chip">${ic('user', 15, 2)}${esc(a)}</span>`).join('')}${intro.basis ? `<span class="chip">${ic('calendar', 15, 2)}${esc(intro.basis)}</span>` : ''}</div>
       </div>
+      ${g.banner ? `<div class="gh-r"><img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt=""></div>` : ''}
     </section>
-    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtMonth(g.updated)}에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
+    ${g.archive ? `<div class="callout info oldnote"><span class="cl">${ic('info', 18, 2)}지난 소식이에요</span><div>${fmtMonth(g.updated)}에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
     ${feats ? `<div class="fhead"><span class="pill">한눈에 보기</span></div>${feats}` : ''}
     ${notes}
   </div>
-  ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b>단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">‹</button><button type="button" class="sb-next" aria-label="다음 단계">›</button></span></div><i class="sb-fill"></i></div>` : ''}
+  ${nSteps >= 2 ? `<div class="stepbar" hidden><div class="wrap"><span class="sb-n"><b>1</b> / ${nSteps}단계</span><span class="sb-t"></span><span class="sb-go"><button type="button" class="sb-prev" aria-label="이전 단계">${ic('left', 17, 2)}</button><button type="button" class="sb-next" aria-label="다음 단계">${ic('right', 17, 2)}</button></span></div><i class="sb-fill"></i></div>` : ''}
   <div class="wrap cols${toc.length >= 2 ? '' : ' solo'}">
     ${toc.length >= 2 ? `<aside class="toc"><details open><summary>${nSteps >= 2 ? '단계별로 보기' : '이 글의 내용'}</summary>${tocHtml}</details></aside>` : ''}
     <div class="col">
     <article class="doc">${body}
     </article>
-    <nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>‹ 이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글 ›</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav>
+    <nav class="pn">${prev ? `<a class="prev" href="../${prev.slug}/index.html"><small>${ic('left', 14, 2)}이전 글</small><b>${esc(prev.short)}</b></a>` : '<span class="pn-empty"></span>'}${next ? `<a class="next" href="../${next.slug}/index.html"><small>다음 글${ic('right', 14, 2)}</small><b>${esc(next.short)}</b></a>` : '<span class="pn-empty"></span>'}</nav>
     </div>
   </div>
 </main>`;
@@ -352,43 +428,80 @@ function categoryPage(c, list, cats) {
   const body = groups.map((gr) => `
     <section class="cp-grp">
       <h2>${esc(gr.title)}<small data-n="${gr.items.length}">${gr.items.length}편</small></h2>
-      ${gr.needs.length ? `<p class="cp-need">먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
-      <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
+      ${gr.needs.length ? `<p class="cp-need">${ic('alert', 15, 2)}먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
+      <ol class="${gr.numbered ? 'nlst' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : ''}</span><span class="tx"><b>${esc(g.short)}</b><small>${esc(g.summary)}</small></span>${ic('right', 18, 2)}</a></li>`).join('')}</ol>
     </section>`).join('');
   const html = `
 <main class="catpage"><div class="wrap">
-  <nav class="crumb"><a href="../index.html">이용 가이드</a><span>›</span><span>${esc(c.title)}</span></nav>
+  <nav class="crumb"><a href="../index.html">이용 가이드</a>${ic('right', 14, 2)}<span>${esc(c.title)}</span></nav>
   <header class="cp-head">
-    <div class="cp-ic">${c.icon}</div>
-    <h1>${esc(c.title)}</h1>
-    <p class="psub">${esc(c.desc)} · 글 ${list.length}편</p>
-    <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
+    <span class="cp-ic">${ic(CAT_IC[c.id] || emojiIc(c.icon), 36, 1.8)}</span>
+    <div class="cp-tt"><h1><span class="hl">${esc(c.title)}</span></h1><p class="psub">${esc(c.desc)}</p></div>
+    <div class="cp-r">
+      <span class="num">${list.length}<small>편</small></span>
+      <label class="cp-find">${ic('search', 19, 2)}<input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
+    </div>
   </header>
   <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
 </div></main>`;
   return shell({ title: `${c.title} | ${SITE.name}`, desc: c.desc, body: html, depth: 2, page: 'guide' });
 }
 
-function guideHome(guides, cats) {
+// 이용 가이드 홈 머리 오른쪽 「검색 예시」: 사이트 검색(assets/site.js 의 search)을 빌드할 때 그대로 돌려 실제 결과 위 3줄을 보여 줌
+// — 예시와 실제 검색 결과가 어긋나지 않게. 누르면 그 말로 검색이 열림
+function siteSearch(index) {
+  let src = fs.readFileSync(path.join(__dirname, 'assets', 'site.js'), 'utf8');
+  src = src.slice(src.indexOf('(function () {') + 14, src.indexOf('  function snippet('));
+  const ctx = { window: { GUIDE_INDEX: index }, document: { body: { getAttribute: () => './' } } };
+  vm.runInNewContext(src, ctx);
+  return ctx.search;
+}
+function searchDemo(index) {
+  const q = '스토어 QR 코드';
+  let rows = [];
+  try { rows = siteSearch(index)(q).slice(0, 3).map((x) => x.e); } catch (e) { return ''; }
+  if (!rows.length) return '';
+  const mk = (s) => esc(s).replace(/(스토어|QR|코드)/g, '<mark>$1</mark>');
+  const tagOf = (e) => (e.n ? `${e.n}단계` : e.a && /-q\d+$/.test(e.a) ? '질문' : e.old ? '지난 소식' : !e.a && !e.u ? '글 처음' : '');
+  let last = '';
+  const body = rows.map((e, i) => {
+    const where = e.old ? '지난 소식' : e.gt;
+    const g = where !== last ? `<span class="sd-g">${esc(where)}</span>` : ''; last = where;
+    const tg = tagOf(e);
+    return `${g}<span class="sd-row${i ? '' : ' on'}"><span class="sd-h"><b>${mk(e.h)}</b>${tg ? `<em>${tg}</em>` : ''}</span><span class="sd-s">${mk(e.t.slice(0, 48))}…</span></span>`;
+  }).join('');
+  return `<button class="sdemo" type="button" data-q="${q}" aria-label="「${q}」로 찾아보기">
+      <span class="sd-k">검색 예시</span>
+      <span class="sd-in">${ic('search', 19, 2)}<b>${q}</b><i></i></span>
+      ${body}
+      <span class="sd-f"><kbd>${ic('enter', 13, 2)}</kbd>를 누르면 ${rows[0].n ? `${rows[0].n}단계로` : '글로'} 바로 가요</span>
+    </button>`;
+}
+
+function guideHome(guides, cats, index) {
   const byCat = (id) => guides.filter((g) => g.category === id);
   const newest = recentGuides(guides);
+  const demo = searchDemo(index || []);
   const html = `
 <main class="home">
-  <section class="hhero"><div class="wrap">
-    <p class="eyebrow">센터 대표 · 관리자 · 직원을 위한</p>
-    <h1>바디코디, <em>찾는 방법</em>이<br>바로 보여요</h1>
-    <p class="lead">메뉴 이름을 몰라도 괜찮아요. 하고 싶은 일을 그대로 적어 보세요.</p>
-    <button class="bigsearch" type="button" data-open-search><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>예: 이번 주 만료 회원 찾기</span></button>
-    <div class="chips"><span>많이 찾는 말</span>${['만료 예정', 'PT만 있는 회원', '동반 예약 차감', '스토어 QR', '홀딩', '키오스크 출석'].map((k) => `<button type="button" data-q="${esc(k)}">${esc(k)}</button>`).join('')}</div>
-  </div></section>
+  <div class="wrap"><section class="hhero panel b${demo ? ' has-demo' : ''}">
+    <div class="hh-l">
+      <p class="eyebrow">${ic('users', 15, 2)}센터 대표 · 관리자 · 직원을 위한</p>
+      <h1>바디코디, <em class="hl">찾는 방법</em>이<br>바로 보여요</h1>
+      <p class="lead">메뉴 이름을 몰라도 괜찮아요. 하고 싶은 일을 그대로 적어 보세요.</p>
+      ${searchField('예: 이번 주 만료 회원 찾기')}
+      <div class="chips"><span>많이 찾는 말</span>${['만료 예정', 'PT만 있는 회원', '동반 예약 차감', '스토어 QR', '홀딩', '키오스크 출석'].map((k) => `<button type="button" data-q="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    </div>
+    ${demo}
+  </section></div>
 
-  <section class="wrap blk">
+  <section class="wrap blk" id="new">
     <div class="bh"><h2>새로 나온 기능</h2><span>가이드에 올라온 순서 · 최근 ${newest.length}편</span></div>
     <div class="cards">${newest.map((g) => `
       <a class="gcard" href="../guides/${g.slug}/index.html">
-        <div class="gtop"><span class="tag new">NEW</span><span class="date">${fmtMonth(g.added)}</span></div>
-        <b>${esc(g.short)}</b><span>${esc(g.summary)}</span>
-        <em>${g.audience.map(esc).join(' · ')} →</em>
+        <span class="gtop"><span class="tag new">NEW</span><span class="date">${fmtMonth(g.added)} 등록</span></span>
+        <b>${esc(g.short)}</b><span class="gs">${esc(g.summary)}</span>
+        <span class="gfoot"><em>${ic('user', 14, 2)}${g.audience.map(esc).join(' · ')}</em>${ic('arrow', 18, 2)}</span>
       </a>`).join('')}
     </div>
   </section>
@@ -398,8 +511,8 @@ function guideHome(guides, cats) {
     <div class="cats">${cats.map((c) => {
       const list = orderedGuides(c, byCat(c.id));
       return `<div class="cat${list.length ? '' : ' empty'}" id="cat-${c.id}">
-        <a class="ch" href="${c.id}/index.html"><span class="ci">${c.icon}</span><div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></div></a>
-        ${list.length ? `<ul>${list.slice(0, 5).map((g) => `<li><a href="../guides/${g.slug}/index.html">${esc(g.short)}</a></li>`).join('')}</ul><a class="more" href="${c.id}/index.html">전체 ${list.length}편 보기 ›</a>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
+        <a class="ch" href="${c.id}/index.html"><span class="tile">${ic(CAT_IC[c.id] || emojiIc(c.icon), 24)}</span><span class="ct"><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></span><span class="num">${list.length}<small>편</small></span></a>
+        ${list.length ? `<ul>${list.slice(0, 5).map((g) => `<li><a href="../guides/${g.slug}/index.html"><span>${esc(g.short)}</span>${ic('right', 16, 2)}</a></li>`).join('')}</ul><a class="more" href="${c.id}/index.html">전체 ${list.length}편 보기${ic('right', 15, 2)}</a>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
       </div>`;
     }).join('')}
     </div>
@@ -413,60 +526,75 @@ function mainHome(guides, site, cats) {
   const h = site.home;
   const withBanner = guides.filter((g) => g.banner);
   // 「새로 나온 사용법」은 같은 줄에 이미 보이는 「새 소식」 글을 빼고 뽑음
-  const shown6 = new Set(noticeList(site, guides).slice(0, 6).map((n) => n.guide));
+  const notices = noticeList(site, guides);
+  const shown6 = new Set(notices.slice(0, 6).map((n) => n.guide));
   const newest = recentGuides(guides, 30).filter((g) => !shown6.has(g.slug)).slice(0, 6);
+  // 머리 오른쪽 하양 카드: 가장 최근 달에 올라온 사용법(2편이 안 되면 최근 4편)
+  const fresh = recentGuides(guides, 30);
+  const m0 = fresh.length ? fresh[0].added.slice(0, 7) : '';
+  let card = fresh.filter((g) => g.added.slice(0, 7) === m0).slice(0, 4);
+  if (card.length < 2) card = fresh.slice(0, 4);
+  const ym = m0.match(/^(\d{4})-(\d{2})$/);
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7); // 한국 시각 기준 이번 달
+  const cut = h.title.indexOf(', ');
+  const h1 = cut > 0 ? `${esc(h.title.slice(0, cut + 1))}<br>${hlWord(h.title.slice(cut + 2), '바디코디')}` : hlWord(h.title, '바디코디');
+  const DOORS = [['o', 'notice/index.html', 'bell', '바디코디 소식', '새 기능 · 업데이트 · 중요 공지'], ['b', 'guide/index.html', 'book', '이용 가이드', '메뉴별 사용 방법 · 문제 해결'],
+    ['g', 'faq/index.html', 'help', '자주 묻는 질문', '도입 · 요금 · 데이터 옮기기'], ['w', SITE.kakao, 'headset', '상담 · 문의', `카카오톡 · ${SITE.phone}`]];
   const html = `
 <main class="mhome">
-  <section class="mhero"><div class="wrap">
+  <div class="wrap"><section class="mhero panel b">
     <div class="mh-l">
       <span class="mlogo"><img src="assets/brand/icon-bodycodi.svg" alt=""></span>
-      <h1>${esc(h.title)}</h1>
+      <h1>${h1}</h1>
       <p>${esc(h.sub)}</p>
-      <button class="bigsearch" type="button" data-open-search><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>궁금한 기능을 적어 보세요 (예: 만료 예정 회원)</span></button>
+      ${searchField('궁금한 기능을 적어 보세요 (예: 만료 예정 회원)')}
     </div>
-  </div></section>
-
-  <section class="wrap quickwrap">
-    <div class="bh"><h2>자주 찾는 바로가기</h2><span>센터에서 가장 많이 찾는 안내예요</span></div>
-    <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small>${q.out ? '<i aria-hidden="true">↗</i>' : ''}</a>`).join('')}</div>
-  </section>
-
-  <section class="wrap quickwrap">
-    <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
-    <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
-  </section>
-
-  ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
+    ${card.length ? `<div class="newcard">
+      <span class="nc-k"><em>NEW</em>${ym ? `${ym[1]}년 ${+ym[2]}월` : '최근'}</span>
+      <h2>${m0 === now ? '이번 달' : '최근'} <em class="hl">새로 나온 사용법</em></h2>
+      <ul>${card.map((g) => `<li><a href="guides/${g.slug}/index.html"><i aria-hidden="true">+</i><span>${esc(g.short)}</span><small>${fmtMonth(g.added)} 등록</small></a></li>`).join('')}</ul>
+      <a class="nc-all" href="guide/index.html#new">새로 나온 사용법 모두 보기${ic('arrow', 17, 2)}</a>
+    </div>` : ''}
+  </section></div>
 
   <section class="wrap blk">
-    <div class="doors">
-      <a href="notice/index.html"><span>📢</span><b>바디코디 소식</b><small>새 기능 · 업데이트 · 중요 공지</small></a>
-      <a href="guide/index.html"><span>📘</span><b>이용 가이드</b><small>메뉴별 사용 방법 · 문제 해결</small></a>
-      <a href="faq/index.html"><span>💬</span><b>자주 묻는 질문</b><small>도입 · 요금 · 데이터 옮기기</small></a>
-      <a href="${SITE.kakao}" target="_blank" rel="noopener"><span>🙋</span><b>상담 · 문의</b><small>카카오톡 · ${SITE.phone}</small></a>
-    </div>
+    <div class="bh"><h2>자주 찾는 바로가기</h2><span>센터에서 가장 많이 찾는 안내예요</span></div>
+    <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qtop"><span class="tile${/상담/.test(q.title) ? ' g' : ''}">${ic(q.ic || emojiIc(q.icon), 22)}</span><span class="qb">${q.hot ? '<em>많이 찾아요</em>' : ''}${q.out ? ic('ext', 15) : ''}</span></span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small></a>`).join('')}</div>
+  </section>
+
+  <section class="wrap blk">
+    <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체${ic('right', 16, 2)}</a></div>
+    <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qtop"><span class="tile">${ic(CAT_IC[c.id] || emojiIc(c.icon), 22)}</span><span class="num">${n}<small>편</small></span></span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
+  </section>
+
+  ${withBanner.length ? `<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
+
+  <section class="wrap blk">
+    <div class="doors">${DOORS.map(([k, href, i, tt, s]) => `<a class="door ${k}" href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}><span class="tile">${ic(i, 22)}</span><span class="dt"><b>${tt}</b><small>${esc(s)}</small></span>${ic('right', 18, 2)}</a>`).join('')}</div>
   </section>
 
   <section class="wrap blk two">
-    <div>
-      <div class="bh"><h2>새 소식</h2><a href="notice/index.html">전체 보기 →</a></div>
-      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</a></li>`).join('')}</ul>
+    <div class="ncard">
+      <div class="bh"><h2>새 소식</h2><a href="notice/index.html">전체 보기${ic('right', 16, 2)}</a></div>
+      <ul class="nlist">${notices.slice(0, 6).map((n) => { const g = guides.find((x) => x.slug === n.guide); return `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}<span class="nt">${esc(noBr(n.title))}</span><span class="nd">${fmtMonth(noticeDate(n, g))}</span></a></li>`; }).join('')}</ul>
     </div>
     <div>
-      <div class="bh"><h2>새로 나온 사용법</h2></div>
-      <ul class="nlist">${newest.map((g) => `<li><a href="guides/${g.slug}/index.html"><span class="tag new">NEW</span> ${esc(g.short)}</a></li>`).join('')}</ul>
-      <div class="help">
-        <h3>도움이 필요할 때</h3>
-        <a class="tel" href="tel:${SITE.phone}">☎ ${SITE.phone}</a>
-        <p>평일 오전 10시 ~ 오후 6시</p>
+      <div class="ncard">
+        <div class="bh"><h2>새로 나온 사용법</h2></div>
+        <ul class="nlist">${newest.map((g) => `<li><a href="guides/${g.slug}/index.html"><span class="tag new">NEW</span><span class="nt">${esc(g.short)}</span><span class="nd">${fmtMonth(g.added)}</span></a></li>`).join('')}</ul>
+      </div>
+      <div class="help panel g">
+        <h3><em class="hl">도움이 필요할 때</em></h3>
+        <a class="tel" href="tel:${SITE.phone}">${ic('phone', 24, 2)}${SITE.phone}</a>
+        <p>${ic('clock', 15, 2)}평일 오전 10시 ~ 오후 6시</p>
         <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div>
       </div>
     </div>
   </section>
 
-  <section class="wrap blk mfoot">
-    <div class="social">${h.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}</div>
-    <p class="press">언론 소식 · ${h.press.map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join(' · ')}</p>
+  <section class="wrap mfoot">
+    <div class="social">${h.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}${ic('ext', 13)}</a>`).join('')}</div>
+    <p class="press"><b>언론 소식</b><span>${h.press.map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join(' · ')}</span></p>
   </section>
 </main>`;
   return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home' });
@@ -477,10 +605,10 @@ function archiveBox(old) {
   const list = old.slice().sort((a, b) => b.updated.localeCompare(a.updated));
   return `
   <details class="archive" id="archive">
-    <summary>지난 소식 <span>${list.length}건</span></summary>
+    <summary><b>지난 소식</b><span>${list.length}건</span><em class="ao">펼쳐 보기${ic('down', 16, 2)}</em><em class="ac">접기${ic('up', 16, 2)}</em></summary>
     <ul class="nboard">${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">
       <div class="nb-t">${esc(noBr(g.notice_title || g.short))}</div>
-      <div class="nb-m"><span>${fmtMonth(g.updated)}</span></div></a></li>`).join('')}</ul>
+      <div class="nb-m"><span>${fmtMonth(g.updated)}</span></div>${ic('right', 18, 2)}</a></li>`).join('')}</ul>
   </details>`;
 }
 
@@ -507,18 +635,25 @@ function noticeList(site, guides) {
   return out.sort((a, b) => (b.d || '0').localeCompare(a.d || '0')).map((x) => x.n);
 }
 
+// 소식 · 자주 묻는 질문 머리 판(소식은 주황 · 질문은 초록)
+const pageHead = (k, title, sub, label, n, unit) => `
+  <header class="phead panel ${k}">
+    <div class="ph-l"><h1 class="ptitle"><em class="hl">${esc(title)}</em></h1><p class="psub">${esc(sub)}</p></div>
+    <div class="pnum"><small>${esc(label)}</small><span class="num">${n}<small>${unit}</small></span></div>
+  </header>`;
+
 function noticePage(guides, site, old) {
-  const mixed = noticeList(site, guides).some((n) => !(n.guide && guides.find((x) => x.slug === n.guide))); // 딱지가 줄마다 다를 때만 붙임
+  const list = noticeList(site, guides);
+  const mixed = list.some((n) => !(n.guide && guides.find((x) => x.slug === n.guide))); // 딱지가 줄마다 다를 때만 붙임
   const html = `
 <main class="plain"><div class="wrap narrow">
-  <h1 class="ptitle">바디코디 소식</h1>
-  <p class="psub">새 기능 · 업데이트 · 중요 공지를 모아 봐요.</p>
-  <ul class="nboard">${noticeList(site, guides).map((n) => {
+  ${pageHead('o', '바디코디 소식', '새 기능 · 업데이트 · 중요 공지를 모아 봐요.', '지금 소식', list.length, '건')}
+  <ul class="nboard">${list.map((n) => {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     return `<li>${g ? `<a href="../guides/${g.slug}/index.html">` : '<div>'}
-      <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</div>
+      <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}<span>${esc(noBr(n.title))}</span></div>
       <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtMonth(noticeDate(n, g))}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
-    ${g ? '</a>' : '</div>'}</li>`;
+    ${g ? `${ic('right', 18, 2)}</a>` : '</div>'}</li>`;
   }).join('')}</ul>
   ${archiveBox(old)}
 </div></main>`;
@@ -528,9 +663,8 @@ function noticePage(guides, site, old) {
 function faqPage(site, guides) {
   const html = `
 <main class="plain"><div class="wrap narrow">
-  <h1 class="ptitle">자주 묻는 질문</h1>
-  <p class="psub">도입을 고민하는 센터가 많이 묻는 것들이에요.</p>
-  <div class="doc">${site.faq.map((item, i) => { const gh = item.group && (i === 0 || site.faq[i - 1].group !== item.group) ? `<h2 class="fq-g">${esc(item.group)}</h2>` : ''; const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `${gh}<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${item.a ? `<p>${esc(item.a)}</p>` : ''}${g ? `<a class="linkcard" href="../guides/${g.slug}/index.html"><span class="lc-t">${esc(g.short)}</span><span class="lc-h">이용 가이드</span><i aria-hidden="true">→</i></a>` : ''}</div></details>`; }).join('')}</div>
+  ${pageHead('g', '자주 묻는 질문', '도입을 고민하는 센터가 많이 묻는 것들이에요.', '질문', site.faq.length, '개')}
+  <div class="doc">${site.faq.map((item, i) => { const gh = item.group && (i === 0 || site.faq[i - 1].group !== item.group) ? `<h2 class="fq-g">${esc(item.group)}</h2>` : ''; const q = typeof item === 'string' ? item : item.q; const g = typeof item === 'string' ? null : guides.find((x) => x.slug === item.guide); return `${gh}<details class="faq" id="q${i + 1}"><summary>${esc(q)}</summary><div class="ans">${item.a ? `<p>${esc(item.a)}</p>` : ''}${g ? `<a class="linkcard" href="../guides/${g.slug}/index.html"><span class="lc-t">${esc(g.short)}</span><span class="lc-h">이용 가이드</span><i aria-hidden="true">${ic('arrow', 18, 2)}</i></a>` : ''}</div></details>`; }).join('')}</div>
 </div></main>`;
   return shell({ title: `자주 묻는 질문 | ${SITE.name}`, desc: '바디코디 도입 · 요금 · 상담 자주 묻는 질문', body: html, depth: 1, page: 'faq' });
 }
@@ -539,10 +673,14 @@ function faqPage(site, guides) {
 // (dist/404.html 을 파일로 바로 열면 그림 · 글꼴이 안 나온다. node serve.js 로 보면 된다)
 function notFoundPage() {
   const html = `
-<main class="plain"><div class="wrap narrow">
-  <h1 class="ptitle">찾는 페이지가 없어요</h1>
-  <p class="psub">주소가 바뀌었거나 지워진 글이에요. 위 검색 칸이나 이용 가이드 메뉴에서 찾아보세요.</p>
-  <p><a href="/guide/index.html">이용 가이드 전체 보기 →</a></p>
+<main class="plain nf"><div class="wrap narrow">
+  <section class="nfbox panel w">
+    <div class="nf-n">404</div>
+    <h1 class="ptitle">찾는 페이지가 <em class="hl">없어요</em></h1>
+    <p class="psub">주소가 바뀌었거나 지워진 글이에요.<br>위 검색 칸이나 이용 가이드 메뉴에서 찾아보세요.</p>
+    <a class="pbtn" href="/guide/index.html">이용 가이드 전체 보기${ic('arrow', 18, 2)}</a>
+    <p class="nf-k"><kbd>/</kbd>를 누르면 어디서나 검색이 열려요</p>
+  </section>
 </div></main>`;
   return shell({ title: `찾는 페이지가 없어요 | ${SITE.name}`, desc: '찾는 페이지가 없어요', body: html, depth: 0, page: '', root: '/' });
 }
@@ -595,7 +733,7 @@ function build() {
   oldList.forEach((g, i) => buildOne(g, i, oldList));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
-  fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats));
+  fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats, index));
   cats.forEach((c) => {
     const list = guides.filter((g) => g.category === c.id);
     groupCat(c, list, problems); // 순서 묶음 글 이름 검사
