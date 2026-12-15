@@ -13,7 +13,7 @@ const SITE = {
   name: '바디코디 이용 가이드',
   phone: '02-2676-6060',
   kakao: 'https://pf.kakao.com/_WaLZC/chat',
-  trial: true, // 공개할 때 false → 「시험판」 표시가 모두 사라짐
+  trial: false, // 12-15 대표님: 시험판 표시 끔(true 면 다시 보임) → 「시험판」 표시가 모두 사라짐
 };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
