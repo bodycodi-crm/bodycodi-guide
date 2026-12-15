@@ -362,7 +362,7 @@ function guideHome(guides, cats) {
     <div class="bh"><h2>새로 나온 기능</h2><span>가이드에 올라온 순서 · 최근 ${newest.length}편</span></div>
     <div class="cards">${newest.map((g) => `
       <a class="gcard" href="../guides/${g.slug}/index.html">
-        <div class="gtop"><span class="tag new">NEW</span><span class="date">${fmtMonth(g.added)} 등록</span></div>
+        <div class="gtop"><span class="tag new">NEW</span><span class="date">${fmtMonth(g.added)}</span></div>
         <b>${esc(g.short)}</b><span>${esc(g.summary)}</span>
         <em>${g.audience.map(esc).join(' · ')} →</em>
       </a>`).join('')}
