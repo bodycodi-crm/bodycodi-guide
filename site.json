@@ -28,10 +28,9 @@
       },
       {
         "icon": "📄",
-        "title": "문서 템플릿 받기",
-        "sub": "등록 신청서 · 환불 신청서 · 시간표",
-        "url": "https://crm-guide.bodycodi.com/88c5efb1-4619-4585-8364-5feeb1d429fa",
-        "out": true
+        "title": "문서 양식 받기",
+        "sub": "가입 · 환불 신청서 · 가격표 · 시간표",
+        "url": "guides/doc-templates/index.html"
       },
       {
         "icon": "📘",
@@ -47,11 +46,10 @@
         "out": true
       },
       {
-        "icon": "🎁",
-        "title": "가맹점주 혜택",
-        "sub": "제휴 혜택 모아 보기",
-        "url": "https://ggookpartners.com/exhibition_page.php?id=4&utm_source=bodycodi&utm_medium=affiliate",
-        "out": true
+        "icon": "✉️",
+        "title": "SMS 문자 충전",
+        "sub": "충전 · 발신번호 · 비용 처리",
+        "url": "guides/sms-charge/index.html"
       },
       {
         "icon": "💬",

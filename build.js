@@ -132,7 +132,9 @@ function transformBody(body, slug, archive) {
     if (inLink) return `<figure class="shot linkshot${tall ? ' tall' : ''}${small ? ' small' : ''}"><span class="zoom nozoom"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></span></figure>`;
     return `<figure class="shot${tall ? ' tall' : ''}${small ? ' small' : ''}"><button class="zoom" type="button" aria-label="크게 보기"${sz ? ` style="max-width:${tall ? `min(${sz[0]}px,380px)` : `${sz[0]}px`}"` : ''}><img src="images/${f}" alt="${esc(strip(alt || '화면 캡처'))}"${sz ? ` width="${sz[0]}" height="${sz[1]}"` : ''} loading="lazy"></button></figure>`; });
   // 링크 한 줄만 있는 문단 → 링크 카드(본문과 구분)
-  body = body.replace(/<p>\s*<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, label) => {
+  body = body.replace(/<p>\s*<a\s+href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>\s*<\/p>/g, (_, href, attrs, label) => {
+    // 받는 파일(files/…) — 「파일 받기」 · ↓ · 원래 이름으로 받게(download)
+    if (/^files\//.test(href)) { const dl = (attrs.match(/download="([^"]*)"/) || [])[1]; return `<a class="linkcard" href="${href}" download${dl ? `="${dl}"` : ''}><span class="lc-t">${label}</span><span class="lc-h">파일 받기</span><i aria-hidden="true">↓</i></a>`; }
     const out = /^https?:/.test(href);
     const host = out ? href.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '이용 가이드';
     return `<a class="linkcard" href="${href}"${out ? ' target="_blank" rel="noopener"' : ''}><span class="lc-t">${label}</span><span class="lc-h">${host}</span><i aria-hidden="true">${out ? '↗' : '→'}</i></a>`;
@@ -510,7 +512,8 @@ function build() {
   copyDir(ASSETS, path.join(DIST, 'assets'));
   const cats = JSON.parse(fs.readFileSync(path.join(ROOT, 'categories.json'), 'utf8'));
   const slugs = fs.readdirSync(CONTENT).filter((d) => fs.existsSync(path.join(CONTENT, d, 'guide.json')));
-  const allGuides = slugs.map((s) => JSON.parse(fs.readFileSync(path.join(CONTENT, s, 'guide.json'), 'utf8')));
+  // hidden: true 인 글은 만들지 않음(내용을 받을 때까지 숨김 · 대표님 확인 02 4번)
+  const allGuides = slugs.map((s) => JSON.parse(fs.readFileSync(path.join(CONTENT, s, 'guide.json'), 'utf8'))).filter((g) => !g.hidden);
   const archived = new Set(allGuides.filter((g) => g.archive).map((g) => g.slug));
   const old = allGuides.filter((g) => g.archive);
   const guides = allGuides.filter((g) => !g.archive); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
@@ -535,6 +538,7 @@ function build() {
     const out = path.join(DIST, 'guides', g.slug);
     fs.mkdirSync(out, { recursive: true });
     copyDir(path.join(CONTENT, g.slug, 'images'), path.join(out, 'images'));
+    copyDir(path.join(CONTENT, g.slug, 'files'), path.join(out, 'files')); // 받는 파일(양식 등)
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : ''));
