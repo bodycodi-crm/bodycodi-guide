@@ -435,7 +435,7 @@ function mainHome(guides, site, cats) {
         <h3>도움이 필요할 때</h3>
         <a class="tel" href="tel:${SITE.phone}">☎ ${SITE.phone}</a>
         <p>평일 오전 10시 ~ 오후 6시</p>
-        <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a><a href="https://open.kakao.com/o/gc3d4EMe" target="_blank" rel="noopener">오픈 채팅방</a></div>
+        <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div>
       </div>
     </div>
   </section>
