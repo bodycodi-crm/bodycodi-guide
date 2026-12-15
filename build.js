@@ -483,19 +483,25 @@ function archiveBox(old) {
   </details>`;
 }
 
-// 소식 목록: 이어진 글의 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만
+// 소식 날짜: site.json 소식 줄의 date(실제로 소식이 나온 날) 먼저, 없으면 글 고친 날
+const noticeDate = (n, g) => n.date || (g ? g.updated : '');
+// 소식 목록: 소식 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만(가장 최근 소식이 남음)
 function noticeList(site, guides) {
   const seen = new Set(), seenT = new Set();
   const key = (t) => t.replace(/[^\p{L}\p{N}]/gu, '').replace(/^중요공지/, '');
   const out = [];
-  for (const n of site.notice) {
+  const byDate = site.notice.slice().sort((a, b) => {
+    const ga = a.guide && guides.find((x) => x.slug === a.guide), gb = b.guide && guides.find((x) => x.slug === b.guide);
+    return (noticeDate(b, gb) || '0').localeCompare(noticeDate(a, ga) || '0');
+  });
+  for (const n of byDate) {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     if (!g) continue; // 옮겨 올 글이 없는 소식은 보이지 않음
     if (g && seen.has(g.slug)) continue;
     if (seenT.has(key(n.title))) continue;
     if (g) seen.add(g.slug);
     seenT.add(key(n.title));
-    out.push({ n, d: g ? g.updated : '' });
+    out.push({ n, d: noticeDate(n, g) });
   }
   return out.sort((a, b) => (b.d || '0').localeCompare(a.d || '0')).map((x) => x.n);
 }
@@ -510,7 +516,7 @@ function noticePage(guides, site, old) {
     const g = n.guide && guides.find((x) => x.slug === n.guide);
     return `<li>${g ? `<a href="../guides/${g.slug}/index.html">` : '<div>'}
       <div class="nb-t">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</div>
-      <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtDate(g.updated)}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
+      <div class="nb-m">${g ? `${mixed ? '<span class="tag">사용법 있음</span>' : ''}<span>${fmtDate(noticeDate(n, g))}</span>` : '<span class="tag soft">시험판: 지금 노션에서 옮겨 올 글</span>'}</div>
     ${g ? '</a>' : '</div>'}</li>`;
   }).join('')}</ul>
   ${archiveBox(old)}
