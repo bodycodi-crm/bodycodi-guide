@@ -558,3 +558,6 @@ html:has(.stepbar) .toc{top:calc(var(--top) + 72px)}
 .s30-tags span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c)}
 .s30-day{scroll-margin-top:90px}
 @media (max-width:899px){.s30-cols{display:block}.s30-snb{position:sticky;top:60px;z-index:4;margin:14px -16px 0}.s30-snb-list{display:flex;gap:4px;overflow-x:auto;border-radius:0;border-left:0;border-right:0;padding:8px 12px}.s30-snb-list h4{display:none}.s30-snb-list a{white-space:nowrap}}
+
+.back-start{display:inline-flex;align-items:center;min-height:40px;margin:6px 0 4px;padding:0 14px;border-radius:999px;background:#fff;border:1.5px solid var(--blue);color:var(--blue);font-size:14px;font-weight:700}
+.back-start:hover{background:var(--blue);color:#fff}

@@ -215,4 +215,15 @@
     });
   }
   (function () { var hd = document.querySelector('.top'); if (!hd || document.querySelector('.stepbar')) return; var f = function () { document.documentElement.style.scrollPaddingTop = (hd.offsetHeight + 16) + 'px'; }; f(); window.addEventListener('resize', f); })();
+  // 12-16 시작 단계 화면에서 들어온 글(주소 끝 ?from=start30#업종)에만 「돌아가기」 줄 표시 — 기록을 따로 저장하지 않고 주소 꼬리만 읽음
+  (function () {
+    var m = /[?&]from=start30/.test(location.search); if (!m) return;
+    var crumb = document.querySelector('.crumb'); if (!crumb) return;
+    var line = (location.hash || '').replace('#', '');
+    var back = document.createElement('a');
+    back.className = 'back-start';
+    back.href = '../../start30/index.html' + (line ? '#' + line : '');
+    back.textContent = '← 처음 시작하기로 돌아가기';
+    crumb.parentNode.insertBefore(back, crumb);
+  })();
 })();
