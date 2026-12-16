@@ -438,19 +438,26 @@ function start30Page(lines, guides, cats, problems) {
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : ''; };
   const tabs = lines.list.map((l, i) => `<a href="#${l.id}" class="s30-tab" data-line="${l.id}" style="--c:${l.color}"${i === 0 ? ' aria-current="true"' : ''}><i></i>${esc(l.name)}</a>`).join('');
   const body = lines.list.map((l, li) => {
-    const days = (l.days || []).map((d, di) => {
+    // 12-16 운영팀 피드백: 모든 업종 맨 앞에 「처음 접속」 0단계(로그인 · 즐겨찾기 · 터치스크린)
+    const FIRST = { t: '0단계', h: '처음 접속', why: '모든 센터가 가장 먼저 해요. 로그인하고 자주 쓰는 화면을 바로 열 수 있게 해 둬요.', slugs: ['welcome-start-039f'] };
+    const allDays = [FIRST, ...(l.days || [])];
+    const days = allDays.map((d, di) => {
       const tasks = d.slugs.map((sl) => {
         const g = bySlug.get(sl);
         if (!g) { problems.push(`업종별 30일 ${l.id} ${d.t}: 글 ${sl} 없음`); return ''; }
         return `<li><label><input type="checkbox" data-k="${l.id}:${sl}"><span class="bx" aria-hidden="true"></span></label><a href="../guides/${g.slug}/index.html"><b>${esc(g.short)}</b><small>${esc(catName(g.category))}</small></a></li>`;
       }).join('');
-      return `<li class="s30-day" data-i="${di}"><span class="s30-node" aria-hidden="true">${esc(d.t.replace(/단계|일차|주차/, ''))}</span>
-        <div class="s30-card"><p class="s30-when">${esc(d.t)}</p><h3>${esc(d.h)}</h3><p class="s30-why">${esc(d.why)}</p><ul>${tasks}</ul></div></li>`;
+      return `<li class="s30-day" id="${l.id}-d${di}" data-i="${di}"><span class="s30-node" aria-hidden="true">${esc(d.t.replace(/단계|일차|주차/, ''))}</span>
+        <div class="s30-card"><p class="s30-when">${esc(d.t)}</p><h3>${esc(d.h)}</h3>${(d.tags || []).length ? `<p class="s30-tags">${d.tags.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}<p class="s30-why">${esc(d.why)}</p><ul>${tasks}</ul></div></li>`;
     }).join('');
     const sum = l.guide && bySlug.get(l.guide);
     return `<section class="s30-line" id="line-${l.id}" data-line="${l.id}" style="--c:${l.color}"${li ? ' hidden' : ''}>
       <div class="s30-top"><h2>${esc(l.name)} 시작 단계</h2>${sum ? `<a href="../guides/${sum.slug}/index.html">이 업종 활용 요약 →</a>` : ''}</div>
       <ol class="s30-path">${days}</ol></section>`;
+  }).join('');
+  const snb = lines.list.map((l, li) => {
+    const items = [{ h: '처음 접속' }, ...(l.days || [])].map((d, di) => `<a href="#${l.id}-d${di}" data-d="${l.id}-d${di}"><i>${di}</i>${esc(d.h)}</a>`).join('');
+    return `<nav class="s30-snb-list" data-line="${l.id}" style="--c:${l.color}"${li ? ' hidden' : ''} aria-label="단계 바로가기"><h4>단계별 보기</h4>${items}</nav>`;
   }).join('');
   const html = `
 <main class="s30"><div class="wrap">
@@ -461,7 +468,7 @@ function start30Page(lines, guides, cats, problems) {
     <nav class="s30-tabs" aria-label="업종 고르기">${tabs}</nav>
     <div class="s30-prog" aria-live="polite"><span class="s30-pt"><b data-done>0</b> / <span data-all>0</span> 끝냈어요</span><span class="s30-bar"><i data-fill></i></span></div>
   </header>
-  ${body}
+  <div class="s30-cols"><aside class="s30-snb">${snb}</aside><div class="s30-main">${body}</div></div>
 </div></main>
 <script src="../assets/start30.js" defer></script>`;
   return shell({ title: `업종별 시작 단계 | ${SITE.name}`, desc: '헬스 · 레슨 · 골프 · 아파트 업종별로 계정 받은 뒤 할 일을 단계별로 따라 해요', body: html, depth: 1, page: 'guide' });

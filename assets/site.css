@@ -542,3 +542,19 @@ html:has(.stepbar) .toc{top:calc(var(--top) + 72px)}
 .s30-card li:has(input:checked) a b{color:var(--ink3);text-decoration:line-through}
 @media (min-width:900px){.s30-path{max-width:920px}.s30-card ul{grid-template-columns:1fr 1fr}.s30-day{padding-left:76px}.s30-node{width:52px;height:52px;font-size:16px}.s30-path::before{left:24px}}
 @media (prefers-reduced-motion:reduce){.s30-day{opacity:1;transform:none;transition:none}.s30-day.now .s30-node{animation:none}}
+
+/* 12-16 운영팀 피드백: 업종별 시작 단계 — 왼쪽 단계 목차(스크롤해도 따라옴) · 태그 */
+.s30 .wrap{max-width:1180px}
+.s30-cols{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+.s30-snb{position:sticky;top:84px;align-self:start;margin-top:30px}
+.s30-snb-list{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;max-height:calc(100vh - 110px);overflow:auto}
+.s30-snb-list[hidden]{display:none}
+.s30-snb-list h4{font-size:12px;color:var(--ink3);padding:2px 10px 8px}
+.s30-snb-list a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink2);line-height:1.35}
+.s30-snb-list a i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--page);display:grid;place-items:center;font-size:12px;font-weight:800}
+.s30-snb-list a[aria-current=true]{background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c)}
+.s30-snb-list a[aria-current=true] i{background:var(--c);color:#fff}
+.s30-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.s30-tags span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 10%,#fff);color:var(--c)}
+.s30-day{scroll-margin-top:90px}
+@media (max-width:899px){.s30-cols{display:block}.s30-snb{position:sticky;top:60px;z-index:4;margin:14px -16px 0}.s30-snb-list{display:flex;gap:4px;overflow-x:auto;border-radius:0;border-left:0;border-right:0;padding:8px 12px}.s30-snb-list h4{display:none}.s30-snb-list a{white-space:nowrap}}

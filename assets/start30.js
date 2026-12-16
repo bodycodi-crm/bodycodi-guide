@@ -15,6 +15,7 @@
     cur = id; saved._line = id; save();
     tabs.forEach(function (t) { if (t.getAttribute('data-line') === id) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
     lines.forEach(function (s) { s.hidden = s.getAttribute('data-line') !== id; });
+    [].slice.call(document.querySelectorAll('.s30-snb-list')).forEach(function (n) { n.hidden = n.getAttribute('data-line') !== id; });
     var sec = document.getElementById('line-' + id);
     document.querySelector('.s30-prog').style.setProperty('--c', sec.style.getPropertyValue('--c'));
     sec.querySelectorAll('.s30-day').forEach(function (d) { d.classList.remove('in'); });
@@ -52,5 +53,14 @@
     save(); update();
   });
   window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
-  show(location.hash.slice(1));
+  // 왼쪽 단계 목차: 지금 보는 단계 표시
+  function spy() {
+    var sec = document.getElementById('line-' + cur); if (!sec) return;
+    var k = null;
+    sec.querySelectorAll('.s30-day').forEach(function (d) { if (d.getBoundingClientRect().top < window.innerHeight * 0.4) k = d.id; });
+    if (!k) { var f = sec.querySelector('.s30-day'); k = f && f.id; }
+    [].slice.call(document.querySelectorAll('.s30-snb-list:not([hidden]) a')).forEach(function (a) { if (a.getAttribute('data-d') === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  show(location.hash.slice(1)); spy();
 })();
