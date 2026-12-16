@@ -30,13 +30,13 @@
     var w = svg.clientWidth || box.clientWidth;
     var vertical = w < 900;
     var cols = 6, rows = 3;
-    var padX = vertical ? 30 : 76, padY = vertical ? 30 : 46;
-    var W = w, H = vertical ? 640 : 330;
+    var padX = vertical ? 30 : 80, padY = vertical ? 30 : 70;
+    var W = w, H = vertical ? 640 : 380;
     function pt(id) {
       var p = D.pos[id]; if (!p) return null;
       // 세로: 선은 왼쪽 좁은 칸, 이름은 오른쪽 한 줄(같은 단계 두 역은 위아래로 조금 비킴)
       if (vertical) { var st = (H - padY * 2 - 40) / (cols - 1); return { x: padX + p[1] * 36, y: padY + (p[0] + (p[1] - 1) * 0.36) * st + 14 }; }
-      return { x: padX + p[0] * ((W - padX * 2) / (cols - 1)), y: padY + p[1] * ((H - padY * 2) / (rows - 1)) };
+      return { x: padX + p[0] * ((W - padX * 2) / (cols - 1)), y: padY + p[1] * ((H - padY - 60) / (rows - 1)) };
     }
     return { W: W, H: H, pt: pt, vertical: vertical };
   }
@@ -70,7 +70,7 @@
     // 노선: 같은 구간을 지나는 노선은 조금씩 비켜 나란히
     var n = D.lines.length;
     D.lines.forEach(function (l, i) {
-      var off = (i - (n - 1) / 2) * 6;
+      var off = (i - (n - 1) / 2) * 4.5;
       var pts = l.route.map(function (id) { var p = L.pt(id); return L.vertical ? { x: p.x + off, y: p.y } : { x: p.x, y: p.y + off }; });
       var d = 'M' + pts[0].x + ' ' + pts[0].y;
       for (var k = 1; k < pts.length; k++) d += seg(pts[k - 1], pts[k], L.vertical);
@@ -119,7 +119,7 @@
     if (!sel) { info.innerHTML = '<b>모든 업종</b><span>네 노선 모두 「처음 시작하기」에서 출발해 「매출 · 통계」에 닿아요. 겹치는 큰 역은 어느 업종이든 꼭 들르는 메뉴예요.</span>'; return; }
     var l = D.lines.filter(function (x) { return x.id === sel; })[0];
     info.innerHTML = '<b style="color:' + esc(l.color) + '">' + esc(l.name) + ' 노선</b><span>' + l.route.map(function (id, i) { var s = D.stations.filter(function (x) { return x.id === id; })[0]; return (i + 1) + '. ' + esc(s ? s.title : id); }).join(' → ') + '</span>' +
-      (l.guideUrl ? '<a href="' + esc(l.guideUrl) + '">이 업종 활용 요약 보기 →</a>' : '');
+      '<a href="start30/index.html#' + esc(l.id) + '">이 업종 처음 30일 따라 하기 →</a>';
   }
 
   chips.addEventListener('click', function (e) {

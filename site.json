@@ -431,7 +431,108 @@
           "entry": "얼굴 · QR 출입 · 락커",
           "sales": "단말기 · 키오스크 · b.pay",
           "report": "하루 매출 확인"
-        }
+        },
+        "days": [
+          {
+            "t": "1일차",
+            "h": "계정 받은 날",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
+            "slugs": [
+              "crm-shortcut-13b2",
+              "center-hours-policy",
+              "staff-register",
+              "staff-permission",
+              "data-migration"
+            ]
+          },
+          {
+            "t": "2일차",
+            "h": "회원권 만들고 팔아 보기",
+            "why": "시험 판매는 끝나면 판매 취소해 주세요.",
+            "slugs": [
+              "ticket-create",
+              "member-register-82a0",
+              "ticket-sell-onsite-782d"
+            ]
+          },
+          {
+            "t": "3일차",
+            "h": "출입 · 락커",
+            "why": "헬스장은 출입이 첫 문의예요. 장비가 오면 바로 연결해요.",
+            "slugs": [
+              "checkin-setup",
+              "entry-control",
+              "face-qr-checkin",
+              "daily-locker-link-1ca2"
+            ]
+          },
+          {
+            "t": "4일차",
+            "h": "결제 단말기 · 키오스크",
+            "why": "데스크가 비어도 팔 수 있게 해 둬요.",
+            "slugs": [
+              "payment-terminal",
+              "kiosk-esign"
+            ]
+          },
+          {
+            "t": "5일차",
+            "h": "만료 문자 · 발신번호",
+            "why": "만료 전에 알려야 재등록이 이어져요.",
+            "slugs": [
+              "sender-number",
+              "sms-auto"
+            ]
+          },
+          {
+            "t": "6일차",
+            "h": "데스크 직원 교육",
+            "why": "직원이 바뀌어도 같은 순서로 가르칠 수 있어요.",
+            "slugs": [
+              "desk-first-day",
+              "doc-templates"
+            ]
+          },
+          {
+            "t": "7일차",
+            "h": "첫 주 돌아보기",
+            "why": "첫 주에 숫자가 맞는지 봐 두면 월말이 편해요.",
+            "slugs": [
+              "daily-sales",
+              "entry-denied"
+            ]
+          },
+          {
+            "t": "2주차",
+            "h": "앱 결제 · 쿠폰",
+            "why": "b.pay 링크로 데스크 밖에서도 팔아요.",
+            "slugs": [
+              "bpay-product-link-3b42",
+              "coupon-create",
+              "app-payment-request-9e92"
+            ]
+          },
+          {
+            "t": "3주차",
+            "h": "홀딩 · 포인트 · 락커 연장",
+            "why": "회원이 쌓이면 홀딩 문의가 늘어요.",
+            "slugs": [
+              "ticket-hold",
+              "point-earn",
+              "locker-auto-extend"
+            ]
+          },
+          {
+            "t": "4주차",
+            "h": "매출 · 정산 마감",
+            "why": "한 달을 마감하며 숫자 화면을 처음 써 봐요.",
+            "slugs": [
+              "bpay-sales-lookup-eab8",
+              "bpay-settlement",
+              "ai-connect"
+            ]
+          }
+        ]
       },
       {
         "id": "lesson",
@@ -453,7 +554,108 @@
           "reservation": "개인레슨 · 그룹 자리 · 대기",
           "app": "회원앱 예약 · 강사앱",
           "report": "강사 급여 정산"
-        }
+        },
+        "days": [
+          {
+            "t": "1일차",
+            "h": "계정 받은 날",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
+            "slugs": [
+              "crm-shortcut-13b2",
+              "center-hours-policy",
+              "staff-register",
+              "staff-permission",
+              "data-migration"
+            ]
+          },
+          {
+            "t": "2일차",
+            "h": "횟수제 이용권 만들고 팔아 보기",
+            "why": "수업마다 차감 횟수를 먼저 정해 둬요.",
+            "slugs": [
+              "ticket-create",
+              "member-register-82a0",
+              "ticket-sell-onsite-782d",
+              "app-payment-request-9e92"
+            ]
+          },
+          {
+            "t": "3일차",
+            "h": "개인레슨 예약",
+            "why": "레슨 센터는 예약 규칙이 첫 문의예요.",
+            "slugs": [
+              "pc-private-lesson-5f65",
+              "personal-lesson-slots-23a1",
+              "reservation-policy"
+            ]
+          },
+          {
+            "t": "4일차",
+            "h": "그룹수업 시간표",
+            "why": "시간표가 있어야 회원앱 예약이 열려요.",
+            "slugs": [
+              "group-class-register"
+            ]
+          },
+          {
+            "t": "5일차",
+            "h": "회원앱 · 강사앱",
+            "why": "강사가 앱으로 출석 · 일정을 보게 해요.",
+            "slugs": [
+              "instructor-app-use-2721",
+              "member-app-use-57c4"
+            ]
+          },
+          {
+            "t": "6일차",
+            "h": "체크인으로 출석 받기",
+            "why": "수업 출석을 체크인으로 받는 센터라면.",
+            "slugs": [
+              "checkin-setup",
+              "entry-control"
+            ]
+          },
+          {
+            "t": "7일차",
+            "h": "데스크 교육 · 첫 주 돌아보기",
+            "why": "직원 교육과 첫 주 숫자를 같이 봐요.",
+            "slugs": [
+              "desk-first-day",
+              "daily-sales"
+            ]
+          },
+          {
+            "t": "2주차",
+            "h": "전자 계약서 · 문자",
+            "why": "발신번호 승인이 보통 이 즈음 끝나요.",
+            "slugs": [
+              "contract-face-esign-2e32",
+              "sender-number",
+              "sms-auto"
+            ]
+          },
+          {
+            "t": "3주차",
+            "h": "OT · 상담 · 네이버 예약",
+            "why": "새 회원을 놓치지 않게 상담 흐름을 잡아요.",
+            "slugs": [
+              "ot-consult-manage-3482",
+              "ot-reject-followup",
+              "naver-booking-link-2992",
+              "point-earn"
+            ]
+          },
+          {
+            "t": "4주차",
+            "h": "강사 급여 정산",
+            "why": "출석이 쌓이면 급여가 자동으로 계산돼요.",
+            "slugs": [
+              "payroll-settlement-intro-a0b2",
+              "payroll-setup",
+              "bpay-settlement"
+            ]
+          }
+        ]
       },
       {
         "id": "golf",
@@ -475,7 +677,104 @@
           "entry": "골프 타석 연동 · 입장 관리",
           "reservation": "타석 예약",
           "report": "매출 확인"
-        }
+        },
+        "days": [
+          {
+            "t": "1일차",
+            "h": "계정 받은 날",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
+            "slugs": [
+              "crm-shortcut-13b2",
+              "center-hours-policy",
+              "staff-register",
+              "staff-permission",
+              "data-migration"
+            ]
+          },
+          {
+            "t": "2일차",
+            "h": "타임 이용권 만들고 팔아 보기",
+            "why": "타석 시간 단위로 이용권을 만들어요.",
+            "slugs": [
+              "ticket-create",
+              "golf-timeslot",
+              "member-register-82a0",
+              "ticket-sell-onsite-782d"
+            ]
+          },
+          {
+            "t": "3일차",
+            "h": "타석 연동 · 입장",
+            "why": "골프 칸 입장 규칙을 꼭 확인해요.",
+            "slugs": [
+              "checkin-setup",
+              "entry-control",
+              "golf-screen-image-2d82"
+            ]
+          },
+          {
+            "t": "4일차",
+            "h": "타석 예약",
+            "why": "예약 · 취소 마감 규칙을 정해요.",
+            "slugs": [
+              "reservation-policy"
+            ]
+          },
+          {
+            "t": "5일차",
+            "h": "결제 단말기 · 키오스크",
+            "why": "무인 운영 시간에도 팔 수 있게.",
+            "slugs": [
+              "payment-terminal",
+              "kiosk-esign"
+            ]
+          },
+          {
+            "t": "6일차",
+            "h": "데스크 직원 교육",
+            "why": "직원이 바뀌어도 같은 순서로 가르칠 수 있어요.",
+            "slugs": [
+              "desk-first-day",
+              "doc-templates"
+            ]
+          },
+          {
+            "t": "7일차",
+            "h": "첫 주 돌아보기",
+            "why": "첫 주에 숫자가 맞는지 봐 두면 월말이 편해요.",
+            "slugs": [
+              "daily-sales",
+              "entry-denied"
+            ]
+          },
+          {
+            "t": "2주차",
+            "h": "문자 · 알림",
+            "why": "만료 · 예약 알림을 자동으로.",
+            "slugs": [
+              "sender-number",
+              "sms-auto"
+            ]
+          },
+          {
+            "t": "3주차",
+            "h": "홀딩 · 쿠폰",
+            "why": "시즌마다 쉬는 회원이 많아요.",
+            "slugs": [
+              "ticket-hold",
+              "coupon-create"
+            ]
+          },
+          {
+            "t": "4주차",
+            "h": "매출 마감",
+            "why": "한 달 숫자를 확인해요.",
+            "slugs": [
+              "bpay-sales-lookup-eab8",
+              "ai-connect"
+            ]
+          }
+        ]
       },
       {
         "id": "apt",
@@ -484,18 +783,112 @@
         "guide": "apartment-community-21b3",
         "route": [
           "start",
-          "member",
           "ticket",
+          "member",
           "entry",
           "report"
         ],
         "stop": {
           "start": "1일차 · 권한 · 운영 시간",
-          "member": "동 · 호수 입력",
           "ticket": "커뮤니티 시설 이용권",
+          "member": "입주민 동 · 호수 등록",
           "entry": "시설별 출입문",
           "report": "이용 · 매출 확인"
-        }
+        },
+        "days": [
+          {
+            "t": "1일차",
+            "h": "계정 받은 날",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
+            "slugs": [
+              "crm-shortcut-13b2",
+              "center-hours-policy",
+              "staff-register",
+              "staff-permission",
+              "data-migration"
+            ]
+          },
+          {
+            "t": "2일차",
+            "h": "커뮤니티 시설 · 이용권",
+            "why": "시설마다 이용권을 따로 만들어요.",
+            "slugs": [
+              "apartment-community-21b3",
+              "ticket-create"
+            ]
+          },
+          {
+            "t": "3일차",
+            "h": "입주민 등록",
+            "why": "동 · 호수를 넣어 등록해요.",
+            "slugs": [
+              "member-register-82a0"
+            ]
+          },
+          {
+            "t": "4일차",
+            "h": "시설별 출입문",
+            "why": "출입 장비는 시설별 설정이 필요해요.",
+            "slugs": [
+              "checkin-setup",
+              "entry-control",
+              "door-control-system-f710"
+            ]
+          },
+          {
+            "t": "5일차",
+            "h": "판매 · 앱 결제 요청",
+            "why": "관리사무소에 오지 않아도 결제하게.",
+            "slugs": [
+              "ticket-sell-onsite-782d",
+              "app-payment-request-9e92"
+            ]
+          },
+          {
+            "t": "6일차",
+            "h": "데스크 직원 교육",
+            "why": "직원이 바뀌어도 같은 순서로 가르칠 수 있어요.",
+            "slugs": [
+              "desk-first-day",
+              "doc-templates"
+            ]
+          },
+          {
+            "t": "7일차",
+            "h": "첫 주 돌아보기",
+            "why": "첫 주에 숫자가 맞는지 봐 두면 월말이 편해요.",
+            "slugs": [
+              "daily-sales",
+              "entry-denied"
+            ]
+          },
+          {
+            "t": "2주차",
+            "h": "공지 · 문자",
+            "why": "입주민 공지는 회원앱 · 문자로.",
+            "slugs": [
+              "notice-board-usage-bd51",
+              "sender-number"
+            ]
+          },
+          {
+            "t": "3주차",
+            "h": "홀딩",
+            "why": "이사 · 장기 부재 문의에 대비해요.",
+            "slugs": [
+              "ticket-hold"
+            ]
+          },
+          {
+            "t": "4주차",
+            "h": "이용 · 매출 확인",
+            "why": "한 달 이용과 매출을 봐요.",
+            "slugs": [
+              "daily-sales",
+              "ai-connect"
+            ]
+          }
+        ]
       }
     ]
   }
