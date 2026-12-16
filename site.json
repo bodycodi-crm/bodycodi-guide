@@ -625,7 +625,7 @@
         "id": "golf",
         "name": "골프",
         "color": "#0A8F5A",
-        "guide": "golf-timeslot",
+        "guide": "summary-golf-range-5c1a",
         "route": [
           "start",
           "ticket",
