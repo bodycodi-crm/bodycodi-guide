@@ -449,7 +449,7 @@ function start30Page(lines0, guides, cats, problems) {
       const tasks = d.slugs.map((sl) => {
         const g = bySlug.get(sl);
         if (!g) { problems.push(`업종별 30일 ${l.id} ${d.t}: 글 ${sl} 없음`); return ''; }
-        return `<li><label><input type="checkbox" data-k="${l.id}:${sl}"><span class="bx" aria-hidden="true"></span></label><a href="../guides/${g.slug}/index.html"><b>${esc(g.short)}</b><small>${esc(catName(g.category))}</small></a></li>`;
+        return `<li><label><input type="checkbox" data-k="${l.id}:${sl}"><span class="bx" aria-hidden="true"></span></label><a href="../guides/${g.slug}/index.html" target="_blank" rel="noopener" title="새 탭에서 열려요"><b>${esc(g.short)}</b><small>${esc(catName(g.category))}</small></a></li>`;
       }).join('');
       return `<li class="s30-day" id="${l.id}-d${di}" data-i="${di}"><span class="s30-node" aria-hidden="true">${esc(d.t.replace(/단계|일차|주차/, ''))}</span>
         <div class="s30-card"><p class="s30-when">${esc(d.t)}</p><h3>${esc(d.h)}</h3>${(d.tags || []).length ? `<p class="s30-tags">${d.tags.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}<p class="s30-why">${esc(d.why)}</p><ul>${tasks}</ul></div></li>`;
@@ -468,7 +468,7 @@ function start30Page(lines0, guides, cats, problems) {
   <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><span>처음 시작하기</span></nav>
   <header class="s30-head">
     <h1>처음 시작하기</h1>
-    <p class="psub">공통 순서를 보거나 우리 업종을 골라, 단계마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
+    <p class="psub">공통 순서를 보거나 우리 업종을 골라, 단계마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요. 글은 새 탭에서 열려서, 이 화면은 그대로 남아 있어요.</p>
     <nav class="s30-tabs" aria-label="업종 고르기">${tabs}</nav>
     <div class="s30-prog" aria-live="polite"><span class="s30-pt"><b data-done>0</b> / <span data-all>0</span> 끝냈어요</span><span class="s30-bar"><i data-fill></i></span></div>
   </header>
