@@ -370,7 +370,7 @@ function categoryPage(c, list, cats) {
     <p class="psub">${esc(c.desc)} · 글 ${catCount(c, list)}편</p>
     <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
   </header>
-  ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 처음 30일 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><i aria-hidden="true">→</i></a>` : ''}
+  ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 처음 30일 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><em class="s30-btn">따라 하기 시작 <i aria-hidden="true">→</i></em></a>` : ''}
   <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
 </div></main>`;
   return shell({ title: `${c.title} | ${SITE.name}`, desc: c.desc, body: html, depth: 2, page: 'guide' });
@@ -415,20 +415,20 @@ function guideHome(guides, cats) {
   return shell({ title: SITE.name, desc: '바디코디 CRM 사용 방법을 상황별로 찾아보는 안내 사이트', body: html, depth: 1, page: 'guide' }).replace(/<main class="home">/, '<main class="home ghome">');
 }
 
-// ---------- 첫 화면 「우리 센터 세팅 노선도」(site.json lines · 그림은 assets/linemap.js) ----------
+// ---------- 첫 화면 「우리 업종 세팅 순서」(site.json lines · 움직임은 assets/setup-steps.js) ----------
 function lineMap(lines, cats, guides) {
   const stations = cats.map((c) => ({ id: c.id, title: c.title, icon: c.icon, n: catCount(c, guides.filter((g) => g.category === c.id)), url: `guide/${c.id}/index.html` }));
-  const data = { pos: lines.pos, stations, lines: lines.list.map((l) => ({ ...l, guideUrl: l.guide && guides.some((g) => g.slug === l.guide) ? `guides/${l.guide}/index.html` : '' })) };
+  const data = { stations, lines: lines.list.map((l) => ({ ...l, days: undefined, guideUrl: l.guide && guides.some((g) => g.slug === l.guide) ? `guides/${l.guide}/index.html` : '' })) };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return `<section class="wrap quickwrap lmwrap">
+  return `<section class="wrap quickwrap stwrap">
     <div class="bh"><h2>${esc(lines.title)}</h2><span>${esc(lines.sub)}</span></div>
-    <div class="lmap" data-lmap>
-      <div class="lm-chips" role="group" aria-label="업종 고르기"></div>
-      <svg class="lm-svg" role="img" aria-label="업종별로 처음 세팅할 메뉴 순서를 보여 주는 노선도"></svg>
-      <p class="lm-info" aria-live="polite"></p>
+    <div class="setup" data-steps>
+      <div class="st-chips" role="group" aria-label="업종 고르기"></div>
+      <ol class="st-list" aria-live="polite"></ol>
+      <div class="st-act"></div>
     </div>
     <script type="application/json" id="lm-data">${json}</script>
-    <script src="assets/linemap.js" defer></script>
+    <script src="assets/setup-steps.js" defer></script>
   </section>`;
 }
 

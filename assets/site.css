@@ -458,31 +458,58 @@ html:has(.stepbar) .toc{top:calc(var(--top) + 72px)}
 .pn a{min-width:0;overflow:hidden}
 .pn b{display:block;max-width:100%;min-width:0}
 
-/* 첫 화면 「우리 센터 세팅 노선도」(assets/linemap.js) */
-.lmap{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;margin-top:14px}
-.lm-chips{display:flex;flex-wrap:wrap;gap:8px}
-.lm-chips button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer}
-.lm-chips button i{width:14px;height:6px;border-radius:3px;display:inline-block}
-.lm-chips button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);background:var(--fill)}
-.lm-chips button:focus-visible{outline:3px solid #7AA7FF;outline-offset:2px}
-.lm-svg{display:block;width:100%;margin-top:6px;overflow:visible}
-.lm-line{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}
-.lm-line.off{opacity:.07}
-.lm-spur{fill:none;stroke:var(--ink3);stroke-width:3;stroke-dasharray:4 6}
-.lm-st .lm-dot{fill:#fff;stroke:var(--ink);stroke-width:3;transition:transform .2s}
-.lm-st:hover .lm-dot,.lm-st:focus .lm-dot{stroke:var(--blue);stroke-width:4}
-.lm-st.off{opacity:.18}.lm-st.spur .lm-dot{stroke:var(--ink3);stroke-dasharray:3 3}
-.lm-name{font-size:14px;font-weight:800;fill:var(--ink)}
-.lm-name,.lm-n,.lm-stop{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
-.lm-n{font-size:12px;fill:var(--ink3)}.lm-stop{font-size:12.5px;font-weight:700}
-.lm-train{stroke-width:3}
-.lm-info{margin-top:8px;padding:10px 12px;background:var(--page);border-radius:10px;font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.lm-info b{color:var(--ink)}.lm-info a{margin-left:auto;font-weight:700;color:var(--blue)}
-@media (prefers-reduced-motion:reduce){.lm-line{transition:none}}
+/* 첫 화면 「우리 업종 세팅 순서」(assets/setup-steps.js) — 업종 고르기 → 번호 카드 6장 → 30일 단추 */
+.setup{--c:var(--blue);background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 18px;margin-top:14px}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px}
+.st-chips button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;transition:border-color .2s,background .2s}
+.st-chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.st-chips button[aria-pressed=true]{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.st-chips button:focus-visible,.st-list a:focus-visible,.st-go:focus-visible{outline:3px solid #7AA7FF;outline-offset:2px}
+.st-list{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative}
+.st-list::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:4px;border-radius:4px;background:var(--fill)}
+.st-list::after{content:"";position:absolute;left:8%;right:8%;top:17px;height:4px;border-radius:4px;background:var(--c);transform-origin:left;transform:scaleX(1)}
+.st-list li{position:relative;z-index:1}
+.st-list a{display:flex;flex-direction:column;gap:6px;height:100%;padding:0 4px 4px;color:var(--ink);text-align:center;align-items:center}
+.st-no{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:800;font-size:16px;box-shadow:0 0 0 5px #fff}
+.st-list b{margin-top:4px;font-size:15px;font-weight:800;line-height:1.35}
+.st-do{font-size:13px;color:var(--ink2);line-height:1.45}
+.st-list em{margin-top:auto;padding-top:4px;font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);opacity:0;transition:opacity .2s}
+.st-list a:hover em,.st-list a:focus-visible em{opacity:1}
+.st-list a:hover .st-no{transform:scale(1.08)}.st-no{transition:transform .2s}
+.st-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.st-go{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;box-shadow:0 6px 18px rgba(0,79,236,.22);transition:background .2s,transform .2s}
+.st-go:hover{background:var(--blue-d);transform:translateY(-1px)}
+.st-go i{font-style:normal;font-size:18px;transition:transform .2s}.st-go:hover i{transform:translateX(4px)}
+.st-sub{font-size:14px;font-weight:700;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+/* 움직임: 고를 때마다 선이 왼쪽부터 차고, 카드가 1→6 차례로 떠오르고, 단추가 마지막에 한 번 반짝 */
+.setup.play .st-list::after{animation:stFill .9s cubic-bezier(.4,0,.2,1) both}
+.setup.play .st-list li{animation:stIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 110ms)}
+.setup.play .st-no{animation:stPop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 110ms + 80ms)}
+.setup.play .st-go{animation:stGo .6s ease both .75s}
+@keyframes stFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes stIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes stPop{from{transform:scale(.4)}to{transform:scale(1)}}
+@keyframes stGo{0%{box-shadow:0 0 0 0 rgba(0,79,236,.45)}100%{box-shadow:0 0 0 14px rgba(0,79,236,0)}}
+@media (max-width:900px){
+  .st-list{grid-template-columns:minmax(0,1fr);gap:0}
+  .st-list::before,.st-list::after{left:17px;right:auto;top:27px;bottom:52px;width:4px;height:auto}
+  .st-list::after{transform-origin:top;transform:scaleY(1)}
+  .setup.play .st-list::after{animation-name:stFillV}
+  .st-list a{flex-direction:row;flex-wrap:wrap;text-align:left;align-items:center;gap:2px 12px;padding:8px 0}
+  .st-list b{margin:0;flex:1}
+  .st-do{flex-basis:100%;padding-left:50px}
+  .st-list em{display:none}
+  .st-go{width:100%;justify-content:center}
+}
+@keyframes stFillV{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.setup.play *,.setup.play .st-list::after{animation:none!important}}
 
 /* 업종별 「처음 30일」(assets/start30.js) */
-.s30-door{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:22px 0 4px;padding:16px 18px;border-radius:var(--r);background:var(--blue);color:#fff}
-.s30-door b{font-size:17px}.s30-door span{font-size:14px;opacity:.9}.s30-door i{margin-left:auto;font-style:normal;font-size:20px}
+.s30-door{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:22px 0 4px;padding:18px 18px 18px 20px;border-radius:var(--r);background:var(--blue-w);border:1.5px solid #C9DAFF;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.s30-door:hover{border-color:var(--blue);box-shadow:0 8px 24px rgba(0,79,236,.12)}
+.s30-door b{font-size:18px;font-weight:800}.s30-door span{font-size:14px;color:var(--ink2);flex:1;min-width:220px}
+.s30-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--blue);color:#fff;font-style:normal;font-weight:800;font-size:15px}
+.s30-btn i{font-style:normal;transition:transform .2s}.s30-door:hover .s30-btn{background:var(--blue-d)}.s30-door:hover .s30-btn i{transform:translateX(4px)}
 .s30{padding-bottom:60px}.s30-head h1{font-size:34px;font-weight:800;margin-top:10px}
 .s30-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .s30-tab{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font-weight:700;font-size:15px;color:var(--ink2)}
