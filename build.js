@@ -357,7 +357,7 @@ function categoryPage(c, list, cats) {
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : id; };
   const body = groups.map((gr) => `
     <section class="cp-grp">
-      <h2>${esc(gr.title)}<small data-n="${gr.items.length}">${gr.items.length}편</small></h2>${gr.sub ? `<p class="cp-sub">${esc(gr.sub)}</p>` : ''}
+      <h2>${esc(gr.title)}</h2>${gr.sub ? `<p class="cp-sub">${esc(gr.sub)}</p>` : ''}
       ${gr.needs.length ? `<p class="cp-need">먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
       <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}${g.category !== c.id ? `<em class="cp-from">${esc(catName(g.category))}</em>` : ''}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
     </section>`).join('');
@@ -367,7 +367,7 @@ function categoryPage(c, list, cats) {
   <header class="cp-head">
     <div class="cp-ic">${c.icon}</div>
     <h1>${esc(c.title)}</h1>
-    <p class="psub">${esc(c.desc)} · 글 ${catCount(c, list)}편</p>
+    <p class="psub">${esc(c.desc)}</p>
     <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
   </header>
   ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 시작 단계 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><em class="s30-btn">따라 하기 시작 <i aria-hidden="true">→</i></em></a>` : ''}
@@ -390,7 +390,7 @@ function guideHome(guides, cats) {
   </div></section>
 
   <section class="wrap blk">
-    <div class="bh"><h2>새로 나온 기능</h2><span>가이드에 올라온 순서 · 최근 ${newest.length}편</span></div>
+    <div class="bh"><h2>새로 나온 기능</h2><span>가이드에 올라온 순서</span></div>
     <div class="cards">${newest.map((g) => `
       <a class="gcard" href="../guides/${g.slug}/index.html">
         <div class="gtop"><span class="tag new">NEW</span><span class="date">${fmtMonth(g.added)}</span></div>
@@ -401,12 +401,12 @@ function guideHome(guides, cats) {
   </section>
 
   <section class="wrap blk">
-    <div class="bh"><h2>메뉴별로 찾기</h2><span>${guides.length}편</span></div>
+    <div class="bh"><h2>메뉴별로 찾기</h2></div>
     <div class="cats">${cats.map((c) => {
       const list = orderedGuides(c, byCat(c.id));
       return `<div class="cat${list.length ? '' : ' empty'}" id="cat-${c.id}">
         <a class="ch" href="${c.id}/index.html"><span class="ci">${c.icon}</span><div><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></div></a>
-        ${list.length ? `<ul>${list.slice(0, 5).map((g) => `<li><a href="../guides/${g.slug}/index.html">${esc(g.short)}</a></li>`).join('')}</ul><a class="more" href="${c.id}/index.html">전체 ${list.length}편 보기 ›</a>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
+        ${list.length ? `<ul>${list.slice(0, 5).map((g) => `<li><a href="../guides/${g.slug}/index.html">${esc(g.short)}</a></li>`).join('')}</ul><a class="more" href="${c.id}/index.html">전체 보기 ›</a>` : '<p class="soon">지금 가이드에서 옮겨 올 예정</p>'}
       </div>`;
     }).join('')}
     </div>
@@ -457,7 +457,7 @@ function start30Page(lines, guides, cats, problems) {
   <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><a href="../guide/start/index.html">처음 시작하기</a><span>›</span><span>업종별 시작 단계</span></nav>
   <header class="s30-head">
     <h1>우리 업종 시작 단계</h1>
-    <p class="psub">업종을 고르고, 날짜마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
+    <p class="psub">업종을 고르고, 단계마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
     <nav class="s30-tabs" aria-label="업종 고르기">${tabs}</nav>
     <div class="s30-prog" aria-live="polite"><span class="s30-pt"><b data-done>0</b> / <span data-all>0</span> 끝냈어요</span><span class="s30-bar"><i data-fill></i></span></div>
   </header>
@@ -494,7 +494,7 @@ function mainHome(guides, site, cats) {
 
   <section class="wrap quickwrap">
     <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
-    <div class="quick menus">${cats.map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
+    <div class="quick menus">${cats.map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
   </section>
 
   ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
