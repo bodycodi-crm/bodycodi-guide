@@ -46,6 +46,8 @@
         if (T.indexOf(n) >= 0) score += 2;
       });
       if (whole.length > 1 && (G + H).indexOf(whole) >= 0) score += 12;
+      // 12-16 운영팀 피드백: 글의 「찾을 말」이 손님이 적은 말과 같으면 위로(「현장 판매 매출」 → 하루 매출 확인)
+      if (e.k && whole.length > 1 && e.k.split('|').some(function (k) { var nk = norm(k); return nk && (nk === whole || whole.indexOf(nk) >= 0 && nk.length >= 4); })) score += 30;
       if (!e.a && !e.u) score += 4; // 글 전체(머리)
       if (e.old) score -= 8; // 지난 소식은 아래로
       out.push({ e: e, s: score });
