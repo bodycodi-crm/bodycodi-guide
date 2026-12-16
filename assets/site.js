@@ -30,12 +30,15 @@
     var whole = norm(q), out = [];
     INDEX.forEach(function (e) {
       var H = norm(e.h), T = norm(e.t), G = norm(e.gt), score = 0;
-      var ok = raw.every(function (w) {
+      var hit = raw.filter(function (w) {
         var alts = [w];
         Object.keys(SAME).forEach(function (k) { if (w.indexOf(k) >= 0) alts.push(SAME[k]); });
         return alts.some(function (x) { var n = norm(x); return n && (H.indexOf(n) >= 0 || T.indexOf(n) >= 0 || G.indexOf(n) >= 0); });
-      });
-      if (!ok) return;
+      }).length;
+      // 12-16 운영팀 피드백: 손님 말 하나가 글에 없어도(「현장 판매 매출」) 나머지가 맞으면 아래쪽에 보여 줌
+      var part = hit < raw.length;
+      if (part && !(raw.length >= 2 && hit >= raw.length - 1)) return;
+      if (part) score -= 20;
       ws.forEach(function (w) {
         var n = norm(w); if (!n) return;
         if (G.indexOf(n) >= 0) score += 10;

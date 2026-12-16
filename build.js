@@ -370,7 +370,7 @@ function categoryPage(c, list, cats) {
     <p class="psub">${esc(c.desc)} · 글 ${catCount(c, list)}편</p>
     <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
   </header>
-  ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 처음 30일 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><em class="s30-btn">따라 하기 시작 <i aria-hidden="true">→</i></em></a>` : ''}
+  ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 시작 단계 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><em class="s30-btn">따라 하기 시작 <i aria-hidden="true">→</i></em></a>` : ''}
   <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
 </div></main>`;
   return shell({ title: `${c.title} | ${SITE.name}`, desc: c.desc, body: html, depth: 2, page: 'guide' });
@@ -444,19 +444,19 @@ function start30Page(lines, guides, cats, problems) {
         if (!g) { problems.push(`업종별 30일 ${l.id} ${d.t}: 글 ${sl} 없음`); return ''; }
         return `<li><label><input type="checkbox" data-k="${l.id}:${sl}"><span class="bx" aria-hidden="true"></span></label><a href="../guides/${g.slug}/index.html"><b>${esc(g.short)}</b><small>${esc(catName(g.category))}</small></a></li>`;
       }).join('');
-      return `<li class="s30-day" data-i="${di}"><span class="s30-node" aria-hidden="true">${esc(d.t.replace(/일차|주차/, (m) => m === '일차' ? '' : '주'))}</span>
+      return `<li class="s30-day" data-i="${di}"><span class="s30-node" aria-hidden="true">${esc(d.t.replace(/단계|일차|주차/, ''))}</span>
         <div class="s30-card"><p class="s30-when">${esc(d.t)}</p><h3>${esc(d.h)}</h3><p class="s30-why">${esc(d.why)}</p><ul>${tasks}</ul></div></li>`;
     }).join('');
     const sum = l.guide && bySlug.get(l.guide);
     return `<section class="s30-line" id="line-${l.id}" data-line="${l.id}" style="--c:${l.color}"${li ? ' hidden' : ''}>
-      <div class="s30-top"><h2>${esc(l.name)} 처음 30일</h2>${sum ? `<a href="../guides/${sum.slug}/index.html">이 업종 활용 요약 →</a>` : ''}</div>
+      <div class="s30-top"><h2>${esc(l.name)} 시작 단계</h2>${sum ? `<a href="../guides/${sum.slug}/index.html">이 업종 활용 요약 →</a>` : ''}</div>
       <ol class="s30-path">${days}</ol></section>`;
   }).join('');
   const html = `
 <main class="s30"><div class="wrap">
-  <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><a href="../guide/start/index.html">처음 시작하기</a><span>›</span><span>업종별 처음 30일</span></nav>
+  <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><a href="../guide/start/index.html">처음 시작하기</a><span>›</span><span>업종별 시작 단계</span></nav>
   <header class="s30-head">
-    <h1>우리 업종 처음 30일</h1>
+    <h1>우리 업종 시작 단계</h1>
     <p class="psub">업종을 고르고, 날짜마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
     <nav class="s30-tabs" aria-label="업종 고르기">${tabs}</nav>
     <div class="s30-prog" aria-live="polite"><span class="s30-pt"><b data-done>0</b> / <span data-all>0</span> 끝냈어요</span><span class="s30-bar"><i data-fill></i></span></div>
@@ -464,7 +464,7 @@ function start30Page(lines, guides, cats, problems) {
   ${body}
 </div></main>
 <script src="../assets/start30.js" defer></script>`;
-  return shell({ title: `업종별 처음 30일 | ${SITE.name}`, desc: '헬스 · 레슨 · 골프 · 아파트 업종별로 계정 받은 날부터 30일 동안 할 일을 날짜순으로 따라 해요', body: html, depth: 1, page: 'guide' });
+  return shell({ title: `업종별 시작 단계 | ${SITE.name}`, desc: '헬스 · 레슨 · 골프 · 아파트 업종별로 계정 받은 뒤 할 일을 단계별로 따라 해요', body: html, depth: 1, page: 'guide' });
 }
 
 // ---------- HOME · 소식 · 자주 묻는 질문 ----------

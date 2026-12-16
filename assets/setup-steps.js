@@ -26,10 +26,9 @@
       return '<li style="--i:' + i + '"><a href="' + esc(s.url) + '">' +
         '<span class="st-no">' + (i + 1) + '</span>' +
         '<b>' + esc(s.icon) + ' ' + esc(s.title) + '</b>' +
-        '<span class="st-do">' + esc(l.stop[sid] || '') + '</span>' +
-        '<em>글 ' + s.n + '편 보기</em></a></li>';
+        '<span class="st-do">' + esc(l.stop[sid] || '') + '</span></a></li>';
     }).join('');
-    act.innerHTML = '<a class="st-go" href="start30/index.html#' + esc(l.id) + '"><span>' + esc(l.name) + ' 처음 30일 따라 하기</span><i aria-hidden="true">→</i></a>' +
+    act.innerHTML = '<a class="st-go" href="start30/index.html#' + esc(l.id) + '"><span>' + esc(l.name) + ' 시작 단계 따라 하기</span><i aria-hidden="true">→</i></a>' +
       (l.guideUrl ? '<a class="st-sub" href="' + esc(l.guideUrl) + '">이 업종 활용 요약 보기</a>' : '');
     // 움직임: 클래스를 뺐다 다시 넣어 카드가 1→6 차례로 떠오르고 선이 채워지게
     box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
