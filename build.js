@@ -433,7 +433,11 @@ function lineMap(lines, cats, guides) {
 }
 
 // ---------- 업종별 「처음 30일」 길잡이(site.json lines.list[].days · 움직임 = assets/start30.js) ----------
-function start30Page(lines, guides, cats, problems) {
+function start30Page(lines0, guides, cats, problems) {
+  // 12-16 운영팀 피드백: 「처음 시작하기」 목록 화면과 합침 — 업종 상관없는 공통 순서(categories.json 의 처음 시작하기 묶음)를 맨 앞 선택지로
+  const startCat = cats.find((c) => c.id === 'start');
+  const commonDays = ((startCat && startCat.flows) || []).map((f) => { const m = /^(\d+)단계\s*·\s*(.+)$/.exec(f.title); return m ? { t: m[1] + '단계', h: m[2], why: f.sub || '', slugs: f.slugs || [] } : null; }).filter(Boolean);
+  const lines = { ...lines0, list: [{ id: 'all', name: '공통 순서', color: '#004FEC', days: commonDays }, ...lines0.list] };
   const bySlug = new Map(guides.map((g) => [g.slug, g]));
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : ''; };
   const tabs = lines.list.map((l, i) => `<a href="#${l.id}" class="s30-tab" data-line="${l.id}" style="--c:${l.color}"${i === 0 ? ' aria-current="true"' : ''}><i></i>${esc(l.name)}</a>`).join('');
@@ -452,7 +456,7 @@ function start30Page(lines, guides, cats, problems) {
     }).join('');
     const sum = l.guide && bySlug.get(l.guide);
     return `<section class="s30-line" id="line-${l.id}" data-line="${l.id}" style="--c:${l.color}"${li ? ' hidden' : ''}>
-      <div class="s30-top"><h2>${esc(l.name)} 시작 단계</h2>${sum ? `<a href="../guides/${sum.slug}/index.html">이 업종 활용 요약 →</a>` : ''}</div>
+      <div class="s30-top"><h2>${esc(l.name)}${l.id === 'all' ? '' : ' 시작 단계'}</h2>${sum ? `<a href="../guides/${sum.slug}/index.html">이 업종 활용 요약 →</a>` : ''}</div>
       <ol class="s30-path">${days}</ol></section>`;
   }).join('');
   const snb = lines.list.map((l, li) => {
@@ -461,17 +465,17 @@ function start30Page(lines, guides, cats, problems) {
   }).join('');
   const html = `
 <main class="s30"><div class="wrap">
-  <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><a href="../guide/start/index.html">처음 시작하기</a><span>›</span><span>업종별 시작 단계</span></nav>
+  <nav class="crumb"><a href="../guide/index.html">이용 가이드</a><span>›</span><span>처음 시작하기</span></nav>
   <header class="s30-head">
-    <h1>우리 업종 시작 단계</h1>
-    <p class="psub">업종을 고르고, 단계마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
+    <h1>처음 시작하기</h1>
+    <p class="psub">공통 순서를 보거나 우리 업종을 골라, 단계마다 할 일을 눌러 따라 해요. 끝낸 일은 체크해 두면 이 기기에 남아요.</p>
     <nav class="s30-tabs" aria-label="업종 고르기">${tabs}</nav>
     <div class="s30-prog" aria-live="polite"><span class="s30-pt"><b data-done>0</b> / <span data-all>0</span> 끝냈어요</span><span class="s30-bar"><i data-fill></i></span></div>
   </header>
   <div class="s30-cols"><aside class="s30-snb">${snb}</aside><div class="s30-main">${body}</div></div>
 </div></main>
 <script src="../assets/start30.js" defer></script>`;
-  return shell({ title: `업종별 시작 단계 | ${SITE.name}`, desc: '헬스 · 레슨 · 골프 · 아파트 업종별로 계정 받은 뒤 할 일을 단계별로 따라 해요', body: html, depth: 1, page: 'guide' });
+  return shell({ title: `처음 시작하기 | ${SITE.name}`, desc: '공통 순서와 헬스 · 레슨 · 골프 · 아파트 업종별로 계정 받은 뒤 할 일을 단계별로 따라 해요', body: html, depth: 1, page: 'guide' });
 }
 
 // ---------- HOME · 소식 · 자주 묻는 질문 ----------
@@ -675,6 +679,8 @@ function build() {
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site, cats));
   if (site.lines) { fs.mkdirSync(path.join(DIST, 'start30'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'start30', 'index.html'), start30Page(site.lines, guides, cats, problems)); }
+  // 처음 시작하기 목록 화면 → 합친 시작 단계 페이지로 이어줌
+  if (site.lines) fs.writeFileSync(path.join(DIST, 'guide', 'start', 'index.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../../start30/index.html"><link rel="canonical" href="../../start30/index.html"><title>처음 시작하기 | ' + SITE.name + '</title></head><body><p><a href="../../start30/index.html">처음 시작하기로 이동해요</a></p></body></html>');
   fs.mkdirSync(path.join(DIST, 'notice'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
