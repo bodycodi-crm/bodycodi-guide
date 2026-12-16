@@ -139,7 +139,7 @@ function transformBody(body, slug, archive) {
     // 상자 이름은 내용에 맞게: 짧은 소제목꼴은 상자가 아니라 작은 제목으로 · 예시 · 단서 · 참고 · 편한 방법을 가름
     if (kind === 'tip' && pl.length < 25 && !/[.요다!?]$/.test(pl)) return `<h3>${inner}</h3>`;
     let label = '꼭 확인해 주세요';
-    if (kind === 'tip') label = /^예(\)|시|를 들)/.test(pl) ? '예를 들면' : /^(단|다만)[,\s]/.test(pl) ? '알아 두세요' : mark === '✅' ? '참고해 주세요' : '이렇게 하면 편해요';
+    if (kind === 'tip') label = /^예(\)|시|를 들)/.test(pl) ? '예를 들면' : /^(단|다만)[,\s]/.test(pl) ? '참고해 주세요' : mark === '✅' ? '참고해 주세요' : '이렇게 하면 편해요';
     return `<div class="callout ${kind}"><span class="cl">${kind === 'warn' ? '⚠️' : '💡'} ${label}</span><div>${inner}</div></div>`;
   });
   // 손으로 쓴 번호 「1) 」은 소제목 앞에서 떼어 냄(번호가 장마다 다시 시작해 헷갈림)
@@ -283,7 +283,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
     ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
@@ -323,6 +323,7 @@ const PROBLEM = /안\s*(돼|됩|될|되|보|뜰|뜨|나오|나와|열|떠|올라
 const isProblem = (g) => PROBLEM.test(g.title) || PROBLEM.test(g.short);
 const isFaq = (g) => g.kind === 'faq' || /[?？]\s*$/.test(g.title.trim()) || /^\(질문\)/.test(g.title.trim());
 // 메뉴 하나의 글을 묶음(순서 묶음 → 문제 해결 → 자주 묻는 질문 → 그 밖의 글)으로 나눈다
+let ALL = new Map(); // 모든 글(다른 메뉴 글을 이어 주는 순서 묶음용 · build 에서 채움)
 function groupCat(c, list, problems) {
   const bySlug = new Map(list.map((g) => [g.slug, g]));
   const used = new Set();
@@ -330,12 +331,13 @@ function groupCat(c, list, problems) {
   (c.flows || []).forEach((fl) => {
     const items = [];
     fl.slugs.forEach((sl) => {
-      const g = bySlug.get(sl);
-      if (!g) { if (problems) problems.push(`${c.id}: 순서 묶음 「${fl.title}」의 글 ${sl} 이(가) 이 메뉴에 없음`); return; }
-      if (used.has(sl)) { if (problems) problems.push(`${c.id}: ${sl} 이(가) 순서 묶음에 두 번 들어 있음`); return; }
-      used.add(sl); items.push(g);
+      const own = bySlug.get(sl);
+      const g = own || (fl.ref ? ALL.get(sl) : null);
+      if (!g) { if (problems) problems.push(`${c.id}: 순서 묶음 「${fl.title}」의 글 ${sl} 이(가) ${fl.ref ? '없거나 숨김 · 지난 소식' : '이 메뉴에 없음'}`); return; }
+      if (own) { if (used.has(sl)) { if (problems) problems.push(`${c.id}: ${sl} 이(가) 순서 묶음에 두 번 들어 있음`); return; } used.add(sl); }
+      items.push(g);
     });
-    if (items.length) groups.push({ title: fl.title, items, needs: fl.needs || [], numbered: true });
+    if (items.length) groups.push({ title: fl.title, sub: fl.sub || '', items, needs: fl.needs || [], numbered: true });
   });
   const rest = list.filter((g) => !used.has(g.slug));
   const prob = rest.filter(isProblem), faq = rest.filter((g) => !isProblem(g) && isFaq(g)), other = rest.filter((g) => !isProblem(g) && !isFaq(g));
@@ -344,16 +346,18 @@ function groupCat(c, list, problems) {
   if (other.length) groups.push({ title: '그 밖의 글', items: other, needs: [] });
   return groups;
 }
-const orderedGuides = (c, list) => groupCat(c, list).flatMap((x) => x.items);
+// 메뉴에 보이는 글 수(다른 메뉴에서 이어 온 글 포함)
+const catCount = (c, list) => new Set(groupCat(c, list).flatMap((x) => x.items.map((g) => g.slug))).size;
+const orderedGuides = (c, list) => groupCat(c, list).flatMap((x) => x.items).filter((g, i, a) => g.category === c.id && a.indexOf(g) === i);
 
 function categoryPage(c, list, cats) {
   const groups = groupCat(c, list);
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : id; };
   const body = groups.map((gr) => `
     <section class="cp-grp">
-      <h2>${esc(gr.title)}<small data-n="${gr.items.length}">${gr.items.length}편</small></h2>
+      <h2>${esc(gr.title)}<small data-n="${gr.items.length}">${gr.items.length}편</small></h2>${gr.sub ? `<p class="cp-sub">${esc(gr.sub)}</p>` : ''}
       ${gr.needs.length ? `<p class="cp-need">먼저 필요해요: ${gr.needs.map((id) => `<a href="../${id}/index.html">${esc(catName(id))}</a>`).join(' · ')}</p>` : ''}
-      <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
+      <ol class="${gr.numbered ? 'num' : 'dot'}">${gr.items.map((g, i) => `<li data-t="${esc((g.short + ' ' + g.title + ' ' + g.summary + ' ' + (g.keywords || []).join(' ')).toLowerCase())}"><a href="../../guides/${g.slug}/index.html"><span class="no">${gr.numbered ? i + 1 : '·'}</span><span class="tx"><b>${esc(g.short)}${g.category !== c.id ? `<em class="cp-from">${esc(catName(g.category))}</em>` : ''}</b><small>${esc(g.summary)}</small></span><i aria-hidden="true">›</i></a></li>`).join('')}</ol>
     </section>`).join('');
   const html = `
 <main class="catpage"><div class="wrap">
@@ -361,7 +365,7 @@ function categoryPage(c, list, cats) {
   <header class="cp-head">
     <div class="cp-ic">${c.icon}</div>
     <h1>${esc(c.title)}</h1>
-    <p class="psub">${esc(c.desc)} · 글 ${list.length}편</p>
+    <p class="psub">${esc(c.desc)} · 글 ${catCount(c, list)}편</p>
     <label class="cp-find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" data-cat-filter placeholder="${esc(c.title)} 안에서 찾기" autocomplete="off" aria-label="${esc(c.title)} 안에서 찾기"></label>
   </header>
   <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
@@ -408,6 +412,23 @@ function guideHome(guides, cats) {
   return shell({ title: SITE.name, desc: '바디코디 CRM 사용 방법을 상황별로 찾아보는 안내 사이트', body: html, depth: 1, page: 'guide' }).replace(/<main class="home">/, '<main class="home ghome">');
 }
 
+// ---------- 첫 화면 「우리 센터 세팅 노선도」(site.json lines · 그림은 assets/linemap.js) ----------
+function lineMap(lines, cats, guides) {
+  const stations = cats.map((c) => ({ id: c.id, title: c.title, icon: c.icon, n: catCount(c, guides.filter((g) => g.category === c.id)), url: `guide/${c.id}/index.html` }));
+  const data = { pos: lines.pos, stations, lines: lines.list.map((l) => ({ ...l, guideUrl: l.guide && guides.some((g) => g.slug === l.guide) ? `guides/${l.guide}/index.html` : '' })) };
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return `<section class="wrap quickwrap lmwrap">
+    <div class="bh"><h2>${esc(lines.title)}</h2><span>${esc(lines.sub)}</span></div>
+    <div class="lmap" data-lmap>
+      <div class="lm-chips" role="group" aria-label="업종 고르기"></div>
+      <svg class="lm-svg" role="img" aria-label="업종별로 처음 세팅할 메뉴 순서를 보여 주는 노선도"></svg>
+      <p class="lm-info" aria-live="polite"></p>
+    </div>
+    <script type="application/json" id="lm-data">${json}</script>
+    <script src="assets/linemap.js" defer></script>
+  </section>`;
+}
+
 // ---------- HOME · 소식 · 자주 묻는 질문 ----------
 function mainHome(guides, site, cats) {
   const h = site.home;
@@ -431,9 +452,11 @@ function mainHome(guides, site, cats) {
     <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small>${q.out ? '<i aria-hidden="true">↗</i>' : ''}</a>`).join('')}</div>
   </section>
 
+  ${site.lines ? lineMap(site.lines, cats, guides) : ''}
+
   <section class="wrap quickwrap">
     <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
-    <div class="quick menus">${cats.map((c) => { const n = guides.filter((g) => g.category === c.id).length; return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
+    <div class="quick menus">${cats.map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}<em> · ${n}편</em></small></a>`; }).join('')}</div>
   </section>
 
   ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
@@ -559,6 +582,7 @@ function build() {
   const archived = new Set(allGuides.filter((g) => g.archive).map((g) => g.slug));
   const old = allGuides.filter((g) => g.archive);
   const guides = allGuides.filter((g) => !g.archive); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
+  ALL = new Map(guides.map((g) => [g.slug, g]));
   guides.sort((a, b) => cats.findIndex((c) => c.id === a.category) - cats.findIndex((c) => c.id === b.category));
 
   const index = [];
@@ -583,7 +607,7 @@ function build() {
     copyDir(path.join(CONTENT, g.slug, 'files'), path.join(out, 'files')); // 받는 파일(양식 등)
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
-    fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : ''));
+    fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : g.category === 'faq' ? '자주 묻는 질문' : ''));
     if (g.archive) { index.push({ g: g.slug, gt: '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
     index.push({ g: g.slug, gt: g.short, h: g.title, a: '', t: [g.summary, strip(intro.lead || ''), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });

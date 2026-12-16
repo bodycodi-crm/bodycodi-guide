@@ -368,5 +368,135 @@
       "a": "팀뷰어 QuickSupport를 내려받아 실행한 뒤, 만들어진 정보를 카카오채널로 보내 주세요.",
       "group": "쓰다가 막힐 때"
     }
-  ]
+  ],
+  "lines": {
+    "title": "우리 센터 세팅 노선도",
+    "sub": "업종을 고르면 처음 세팅할 메뉴 순서가 보여요. 역을 누르면 그 메뉴로 가요.",
+    "pos": {
+      "start": [
+        0,
+        1
+      ],
+      "ticket": [
+        1,
+        1
+      ],
+      "member": [
+        2,
+        1
+      ],
+      "reservation": [
+        3,
+        0
+      ],
+      "entry": [
+        3,
+        2
+      ],
+      "app": [
+        4,
+        0
+      ],
+      "sales": [
+        4,
+        2
+      ],
+      "report": [
+        5,
+        1
+      ],
+      "center": [
+        0,
+        2
+      ]
+    },
+    "list": [
+      {
+        "id": "fit",
+        "name": "헬스 · 피트니스",
+        "color": "#E8412C",
+        "guide": "summary-fitness-golf-1f12",
+        "route": [
+          "start",
+          "ticket",
+          "member",
+          "entry",
+          "sales",
+          "report"
+        ],
+        "stop": {
+          "start": "1일차 · 권한 · 운영 시간",
+          "ticket": "회원권 · 일일권",
+          "member": "회원 등록 · 만료 문자",
+          "entry": "얼굴 · QR 출입 · 락커",
+          "sales": "단말기 · 키오스크 · b.pay",
+          "report": "하루 매출 확인"
+        }
+      },
+      {
+        "id": "lesson",
+        "name": "필라테스 · 요가 · PT",
+        "color": "#7A3FE4",
+        "guide": "summary-pilates-yoga-1f22",
+        "route": [
+          "start",
+          "ticket",
+          "member",
+          "reservation",
+          "app",
+          "report"
+        ],
+        "stop": {
+          "start": "1일차 · 권한 · 운영 시간",
+          "ticket": "횟수제 · 수업마다 차감",
+          "member": "OT · 상담 회원 관리",
+          "reservation": "개인레슨 · 그룹 자리 · 대기",
+          "app": "회원앱 예약 · 강사앱",
+          "report": "강사 급여 정산"
+        }
+      },
+      {
+        "id": "golf",
+        "name": "골프",
+        "color": "#0A8F5A",
+        "guide": "golf-timeslot",
+        "route": [
+          "start",
+          "ticket",
+          "member",
+          "entry",
+          "reservation",
+          "report"
+        ],
+        "stop": {
+          "start": "1일차 · 권한 · 운영 시간",
+          "ticket": "타임 이용권",
+          "member": "회원 등록",
+          "entry": "골프 타석 연동 · 입장 관리",
+          "reservation": "타석 예약",
+          "report": "매출 확인"
+        }
+      },
+      {
+        "id": "apt",
+        "name": "아파트 커뮤니티",
+        "color": "#E08A00",
+        "guide": "apartment-community-21b3",
+        "route": [
+          "start",
+          "member",
+          "ticket",
+          "entry",
+          "report"
+        ],
+        "stop": {
+          "start": "1일차 · 권한 · 운영 시간",
+          "member": "동 · 호수 입력",
+          "ticket": "커뮤니티 시설 이용권",
+          "entry": "시설별 출입문",
+          "report": "이용 · 매출 확인"
+        }
+      }
+    ]
+  }
 }
