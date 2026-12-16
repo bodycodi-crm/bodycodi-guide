@@ -556,6 +556,8 @@
             "h": "그룹수업 시간표",
             "why": "시간표가 있어야 회원앱 예약이 열려요.",
             "slugs": [
+              "group-class-manage",
+              "group-class-schedule",
               "group-class-register"
             ]
           },
