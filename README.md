@@ -24,7 +24,11 @@ categories.json 메뉴 8개(처음 시작하기 · 회원 관리 …)
 - main 에 올리면 `.github/workflows/deploy-stage.yml` 이 개발 사이트(https://dev-crm-guide.bodycodi.com)에 올려요.
 - 빌드에서 빠진 그림이나 가리지 않은 전화번호가 나오면 배포하지 않아요. Actions 의 실패 기록에서 「문제:」 줄을 보고 고쳐 다시 올려요.
 - 같은 이름으로 그림을 바꿨는데 크기가 바이트까지 같으면 올라가지 않아요. 그럴 땐 그림 이름을 바꿔요.
-- 운영 사이트(crm-guide.bodycodi.com)는 개발 사이트에서 확인한 뒤 승인해서 내보내도록 따로 연결할 예정이에요.
+- 운영 사이트(crm-guide.bodycodi.com)는 자동으로 올라가지 않아요. 개발 사이트에서 확인한 뒤 Actions → 「운영 사이트 배포」 → `Run workflow` 를 누르고, 승인자가 승인하면 그때의 main 이 올라가요.
+  - 개발 사이트에 올라간 적 없는 커밋이면 승인 요청이 가기 전에 멈춰요.
+  - 잘못 올렸으면 Actions 에서 바로 전에 성공한 「운영 사이트 배포」를 열어 `Re-run all jobs` 를 눌러요(30일 안의 실행만 돼요). 그다음 main 에서도 그 커밋을 되돌려요.
+  - 승인자와 배포 가지는 저장소 Settings → Environments → `production` 에서 정해요.
+- 두 사이트 모두 `.github/scripts/upload-site.sh` 로 올려요. 올리는 방식을 바꾸면 개발 사이트에서 먼저 확인돼요.
 - AWS 자원(버킷 · CloudFront · 배포 역할)은 사내 infra-terraform 저장소에서 관리해요.
 
 ## 옛 주소 잇기 (노션 + 우피 때 주소)
