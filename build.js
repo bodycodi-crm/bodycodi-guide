@@ -619,6 +619,26 @@ function notFoundPage() {
   return shell({ title: `찾는 페이지가 없어요 | ${SITE.name}`, desc: '찾는 페이지가 없어요', body: html, depth: 0, page: '', root: '/' });
 }
 
+// ---------- 옛 주소 잇기 ----------
+// 노션 + 우피 때 주소(옛주소.json) 자리에 새 글로 바로 넘기는 쪽을 만든다. 목록에 없는 옛 주소는 404 화면이 나온다.
+const movedPage = (to) => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0; url=${esc(to)}"><link rel="canonical" href="${esc(to)}"><title>새 주소로 이동해요 | ${SITE.name}</title></head><body><p><a href="${esc(to)}">새 주소로 이동해요</a></p></body></html>`;
+function writeOldLinks(problems) {
+  const { 목록: list } = JSON.parse(fs.readFileSync(path.join(ROOT, '옛주소.json'), 'utf8'));
+  const seen = new Set();
+  list.forEach((o) => {
+    const to = o['새 주소'];
+    if (!/^\/(?:[\w-]+\/)*$/.test(to) || !fs.existsSync(path.join(DIST, to, 'index.html'))) { problems.push(`옛주소.json: 「${o['옛 제목']}」의 새 주소가 사이트에 없음 ${to}`); return; }
+    o['옛 주소'].forEach((from) => {
+      if (!/^[\w-]+$/.test(from)) { problems.push(`옛주소.json: 옛 주소 모양이 틀림 ${from}`); return; }
+      if (seen.has(from) || fs.existsSync(path.join(DIST, from))) { problems.push(`옛주소.json: 옛 주소가 겹침 ${from}`); return; }
+      seen.add(from);
+      fs.mkdirSync(path.join(DIST, from));
+      fs.writeFileSync(path.join(DIST, from, 'index.html'), movedPage(to));
+    });
+  });
+  return seen.size;
+}
+
 // ---------- 실행 ----------
 function build() {
   rmrf(DIST);
@@ -686,6 +706,7 @@ function build() {
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
   fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage());
+  const moved = writeOldLinks(problems);
   // 소식 줄은 소식 화면과 같은 목록(noticeList)만 · 같은 글의 머리 조각이 있으면 그 조각에 소식 제목을 덧붙임(같은 글이 두 줄로 안 나옴)
   noticeList(site, guides).forEach((n) => {
     const head = n.guide && index.find((e) => e.g === n.guide && !e.a && !e.u);
@@ -697,7 +718,7 @@ function build() {
   // 화면에선 단추 모양으로 바꾸는 [ ] 표시는 검색 제목 · 요약에서 글자만 남김
   index.forEach((e) => { e.h = e.h.replace(/[\[\]]/g, ''); if (e.t) e.t = e.t.replace(/[\[\]]/g, ''); });
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
-  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · dist/ 에 만듦`);
+  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · 옛 주소 ${moved}개 이음 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
   // 만든 쪽 글자 검사(점검.js) — 같은 문제가 다시 생기면 여기서 걸림
   const chk = require('./점검.js'); const { found, waits } = chk.check({ withWaits: true }); const wn = chk.writeWaits(waits);
