@@ -147,17 +147,17 @@ function checkRules(found) {
   }
   // ③ 사이트 데이터 짝 — 시작 단계 · 자주 묻는 질문이 가리키는 글이 실제로 있는지
   try {
-    const site = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8'));
+    const site = require('./site-load.js').loadSite();
     const have = (sl) => fs.existsSync(path.join(DIST, 'guides', sl, 'index.html'));
-    ((site.lines && site.lines.list) || []).forEach((l) => (l.days || []).forEach((d) => (d.slugs || []).forEach((sl) => { if (!have(sl)) add('시작 단계가 없는 글을 가리킴', 'site.json ' + l.id + ' ' + d.t, sl); })));
-    (site.faq || []).forEach((q) => { const sl = q.guide || q.slug; if (sl && !have(sl)) add('자주 묻는 질문이 없는 글을 가리킴', 'site.json faq', sl); });
+    ((site.lines && site.lines.list) || []).forEach((l) => (l.days || []).forEach((d) => (d.slugs || []).forEach((sl) => { if (!have(sl)) add('시작 단계가 없는 글을 가리킴', 'site/lines.json ' + l.id + ' ' + d.t, sl); })));
+    (site.faq || []).forEach((q) => { const sl = q.guide || q.slug; if (sl && !have(sl)) add('자주 묻는 질문이 없는 글을 가리킴', 'site/faq.json', sl); });
     // 12-17 FAQ 짧은 답의 숫자는 연결된 글에도 같은 숫자로 있어야 함(예: 센터 수 2500 ↔ 4,200 어긋남 방지)
     (site.faq || []).forEach((q) => {
       const sl = q.guide || q.slug; if (!sl || !have(sl)) return;
       const body = fs.readFileSync(path.join(DIST, 'guides', sl, 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ').replace(/,/g, '');
-      ((q.a || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).forEach((n) => { if (!body.includes(n)) add('자주 묻는 질문 답의 숫자가 글에 없음', 'site.json faq 「' + q.q + '」', n + ' (글 ' + sl + ')'); });
+      ((q.a || '').replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).forEach((n) => { if (!body.includes(n)) add('자주 묻는 질문 답의 숫자가 글에 없음', 'site/faq.json 「' + q.q + '」', n + ' (글 ' + sl + ')'); });
     });
-  } catch (e) { add('site.json 을 읽지 못함', 'site.json', e.message); }
+  } catch (e) { add('site/ 자료를 읽지 못함', 'site/', e.message); }
   // ④ 다른 세션과 겹침 — 앞섬은 알림만(걸림 아님) · 내 수정(올린 것 · 안 올린 것 모두)이 남이 먼저 올린 파일과 겹치면 걸림 · 자동 배포(CI)에서는 건너뜀
   try {
     if (process.env.CI) throw new Error('ci');

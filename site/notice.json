@@ -1,0 +1,135 @@
+[
+  {
+    "title": "“이용권 판매 기능” 업그레이드 안내",
+    "guide": "ticket-sales-upgrade-3222",
+    "date": "2026-03-16"
+  },
+  {
+    "title": "(중요 공지) 통신 관련 법 변경으로 인한 문자 발신번호 재등록 안내",
+    "guide": "sms-sender-reregister-41b2",
+    "date": "2026-11-17"
+  },
+  {
+    "title": "[오픈베타] OT/상담 특화 기능 출시",
+    "guide": "ot-consult-beta-3452",
+    "date": "2026-04-21"
+  },
+  {
+    "title": "회원 검색 기능 개선 (이용권 다중 선택)",
+    "guide": "member-search-multi-2c72"
+  },
+  {
+    "title": "그룹수업 대기자 자동예약 & 장바구니 결제 출시",
+    "guide": "group-waitlist-cart-2a32"
+  },
+  {
+    "title": "GREET 얼굴인식 장비 알아보기",
+    "guide": "greet-face-device-2e12"
+  },
+  {
+    "title": "골프 타석 이미지 교체 기능 출시",
+    "guide": "golf-screen-image-2d82"
+  },
+  {
+    "title": "“만료일 일괄 연장” 업데이트",
+    "guide": "expiry-bulk-extend-93b7",
+    "date": "2026-08-31"
+  },
+  {
+    "title": "결제키오스크 전자계약서 출시",
+    "guide": "kiosk-esign",
+    "date": "2026-04-23"
+  },
+  {
+    "title": "이용권 일괄 중지 및 결합취소 기능 출시",
+    "guide": "bulk-stop-combine-cancel-2cb2",
+    "date": "2025-12-17"
+  },
+  {
+    "title": "「AI 경영 대시보드」 업데이트 안내",
+    "guide": "ai-dashboard-update-3282",
+    "date": "2026-03-25"
+  },
+  {
+    "title": "「오늘의 바디코디 AI 브리핑」 출시",
+    "guide": "ai-briefing",
+    "date": "2026-07-15"
+  },
+  {
+    "title": "기간제 락커 자동 연장 기능 출시",
+    "guide": "locker-auto-extend"
+  },
+  {
+    "title": "관리자앱 스케줄 관리 업데이트"
+  },
+  {
+    "title": "자녀와 함께 쓰는 「동반 예약」 출시 안내",
+    "guide": "companion-booking",
+    "date": "2026-11-30"
+  },
+  {
+    "title": "바디코디 11월 업데이트 안내"
+  },
+  {
+    "title": "(중요 공지) - 통신 관련 법 변경으로 인한 문자 발신번호 재등록 안내",
+    "important": true
+  },
+  {
+    "title": "회원 검색에 「상황별 빠른 찾기」 · 「보유 조건」이 생겼어요",
+    "guide": "member-quick-find",
+    "date": "2026-11-06"
+  },
+  {
+    "title": "네이버 리뷰 포인트 적립",
+    "guide": "naver-review-point",
+    "date": "2026-11-02"
+  },
+  {
+    "title": "카드 변경 기능 업데이트",
+    "guide": "card-change",
+    "date": "2026-10-26"
+  },
+  {
+    "title": "OT 커맨드센터 업데이트 (OT거절 · PT 전환 실패 회원 분리)",
+    "guide": "ot-command-center-40d2",
+    "date": "2026-11-03"
+  },
+  {
+    "title": "이용권 만료일 일괄 연장 기능 개선 안내",
+    "guide": "expiry-bulk-extend-93b7",
+    "date": "2026-10-27"
+  },
+  {
+    "title": "매출실적 담당자 업데이트",
+    "guide": "sales-owner",
+    "date": "2026-10-22"
+  },
+  {
+    "title": "앱 결제 요청 한번에 보내기 업데이트",
+    "guide": "app-bulk-payment-request",
+    "date": "2026-10-23"
+  },
+  {
+    "title": "구독제 업그레이드",
+    "guide": "subscription-upgrade-3eb2",
+    "date": "2026-09-30"
+  },
+  {
+    "title": "b.pay ‘상품 링크 전송’ 기능 업데이트",
+    "guide": "bpay-product-link-3b42",
+    "date": "2026-09-16"
+  },
+  {
+    "title": "“홀딩 시 이용권 자동 연장” 업데이트",
+    "guide": "hold-auto-extend-3d42",
+    "date": "2026-09-07"
+  },
+  {
+    "title": "[스케줄러] 월간 보기 기능 오픈",
+    "guide": "scheduler-monthly",
+    "date": "2026-07-20"
+  },
+  {
+    "title": "‘오늘의 바디코디 AI 브리핑’ 출시"
+  }
+]

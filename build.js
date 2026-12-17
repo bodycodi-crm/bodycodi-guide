@@ -415,7 +415,7 @@ function guideHome(guides, cats) {
   return shell({ title: SITE.name, desc: '바디코디 CRM 사용 방법을 상황별로 찾아보는 안내 사이트', body: html, depth: 1, page: 'guide' }).replace(/<main class="home">/, '<main class="home ghome">');
 }
 
-// ---------- 첫 화면 「우리 업종 세팅 순서」(site.json lines · 움직임은 assets/setup-steps.js) ----------
+// ---------- 첫 화면 「우리 업종 세팅 순서」(site/lines.json · 움직임은 assets/setup-steps.js) ----------
 function lineMap(lines, cats, guides) {
   const stations = cats.map((c) => ({ id: c.id, title: c.title, icon: c.icon, n: catCount(c, guides.filter((g) => g.category === c.id)), url: `guide/${c.id}/index.html` }));
   const data = { stations, lines: lines.list.map((l) => ({ ...l, days: undefined, guideUrl: l.guide && guides.some((g) => g.slug === l.guide) ? `guides/${l.guide}/index.html` : '' })) };
@@ -432,7 +432,7 @@ function lineMap(lines, cats, guides) {
   </section>`;
 }
 
-// ---------- 업종별 「처음 30일」 길잡이(site.json lines.list[].days · 움직임 = assets/start30.js) ----------
+// ---------- 업종별 「처음 30일」 길잡이(site/lines.json list[].days · 움직임 = assets/start30.js) ----------
 function start30Page(lines0, guides, cats, problems) {
   // 12-16 운영팀 피드백: 「처음 시작하기」 목록 화면과 합침 — 업종 상관없는 공통 순서(categories.json 의 처음 시작하기 묶음)를 맨 앞 선택지로
   const startCat = cats.find((c) => c.id === 'start');
@@ -565,7 +565,7 @@ function archiveBox(old) {
   </details>`;
 }
 
-// 소식 날짜: site.json 소식 줄의 date(실제로 소식이 나온 날) 먼저, 없으면 글 고친 날
+// 소식 날짜: site/notice.json 소식 줄의 date(실제로 소식이 나온 날) 먼저, 없으면 글 고친 날
 const noticeDate = (n, g) => n.date || (g ? g.updated : '');
 // 소식 목록: 소식 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만(가장 최근 소식이 남음)
 function noticeList(site, guides) {
@@ -704,7 +704,7 @@ function build() {
     fs.mkdirSync(path.join(DIST, 'guide', c.id), { recursive: true });
     fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats));
   });
-  const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
+  const site = require('./site-load.js').loadSite();
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site, cats));
   if (site.lines) { fs.mkdirSync(path.join(DIST, 'start30'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'start30', 'index.html'), start30Page(site.lines, guides, cats, problems)); }

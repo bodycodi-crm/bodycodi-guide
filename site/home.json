@@ -1,0 +1,89 @@
+{
+  "title": "센터의 성공, 바디코디와 함께",
+  "sub": "1등 회원관리 프로그램, 바디코디의 모든 것!",
+  "quick": [
+    {
+      "icon": "💳",
+      "title": "비페이 무이자 할부",
+      "sub": "카드사별 무이자 할부 안내",
+      "url": "https://consumer.tosspayments.com/notice/free-installment",
+      "out": true,
+      "hot": true
+    },
+    {
+      "icon": "💳",
+      "title": "비페이 한도 · 보증보험",
+      "sub": "한도 · 보증보험 · 정산받는 날",
+      "url": "guides/bpay-settlement/index.html",
+      "hot": true
+    },
+    {
+      "icon": "📅",
+      "title": "네이버 예약 연동",
+      "sub": "사전 신청하기",
+      "url": "https://m.site.naver.com/1SpSr",
+      "out": true,
+      "hot": true
+    },
+    {
+      "icon": "📄",
+      "title": "문서 양식 받기",
+      "sub": "가입 · 환불 신청서 · 가격표 · 시간표",
+      "url": "guides/doc-templates/index.html"
+    },
+    {
+      "icon": "📘",
+      "title": "첫 사용 가이드",
+      "sub": "처음 쓰는 센터는 여기부터",
+      "url": "guide/start/index.html"
+    },
+    {
+      "icon": "📑",
+      "title": "바디코디 소개 · 도입 상담",
+      "sub": "소개 보기 · 상담 신청",
+      "url": "https://bodycodi.com/index.html?showAdopt=true",
+      "out": true
+    },
+    {
+      "icon": "✉️",
+      "title": "SMS 문자 충전",
+      "sub": "충전 · 발신번호 · 비용 처리",
+      "url": "guides/sms-charge/index.html"
+    },
+    {
+      "icon": "💬",
+      "title": "채팅 상담",
+      "sub": "카카오톡으로 바로 문의",
+      "url": "https://pf.kakao.com/_WaLZC/chat",
+      "out": true
+    }
+  ],
+  "press": [
+    {
+      "title": "[플래텀] 바디코디 운영사 레드블루, AI 식단관리 서비스 신규 론칭",
+      "url": "https://platum.kr/archives/197052"
+    }
+  ],
+  "links": [
+    {
+      "title": "홈페이지",
+      "url": "https://bodycodi.com/"
+    },
+    {
+      "title": "블로그",
+      "url": "https://blog.naver.com/bodycodi_bms"
+    },
+    {
+      "title": "인스타그램",
+      "url": "https://www.instagram.com/bodycodi_official/"
+    },
+    {
+      "title": "페이스북",
+      "url": "https://www.facebook.com/bodycodi/"
+    },
+    {
+      "title": "유튜브",
+      "url": "https://www.youtube.com/channel/UC9DQeXDtFBSQnWc2DA5UI2w"
+    }
+  ]
+}

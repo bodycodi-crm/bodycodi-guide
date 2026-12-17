@@ -1,5 +1,5 @@
 /* 첫 화면 「우리 업종 세팅 순서」 — 업종을 고르면 처음 세팅할 메뉴 6개가 번호 카드로 차례차례 나온다.
-   자료: 쪽 안 <script type="application/json" id="lm-data"> (site.json lines + 메뉴별 글 수) */
+   자료: 쪽 안 <script type="application/json" id="lm-data"> (site/lines.json + 메뉴별 글 수) */
 (function () {
   var box = document.querySelector('[data-steps]');
   var src = document.getElementById('lm-data');
