@@ -61,14 +61,14 @@ jobs:
       - name: 그림 · 글꼴 올리기
         run: |
           aws s3 sync dist/ "s3://$BUCKET/" --delete --size-only --no-progress \
-            --exclude "*.html" --exclude "*.css" --exclude "*.js" \
+            --exclude "*.html" --exclude "*.css" --exclude "*.js" --exclude "*.xml" --exclude "*.txt" \
             --cache-control "public, max-age=3600, s-maxage=31536000"
 
-      # HTML · CSS · JS 는 고쳐도 크기가 같을 수 있어 매번 올린다.
-      - name: CSS · JS 올리기
+      # HTML · CSS · JS · 사이트맵은 고쳐도 크기가 같을 수 있어 매번 올린다.
+      - name: CSS · JS · 사이트맵 · robots.txt 올리기
         run: |
           aws s3 sync dist/ "s3://$BUCKET/" --delete --no-progress \
-            --exclude "*" --include "*.css" --include "*.js" \
+            --exclude "*" --include "*.css" --include "*.js" --include "*.xml" --include "*.txt" \
             --cache-control "public, max-age=300, s-maxage=31536000"
 
       - name: HTML 올리기

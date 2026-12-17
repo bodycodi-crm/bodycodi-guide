@@ -81,7 +81,7 @@ const RULES = [
       out.push(t.slice(0, 40));
     }
     return out; }, 'html', 'guide'],
-  ['옛 가이드 · 앱 가이드 · 노션 주소 링크', (h) => h.match(/href="https?:\/\/(?:crm-guide|app-guide)\.bodycodi\.com[^"]*"|href="https?:\/\/[^"]*notion\.(?:so|site|com)[^"]*"/g), 'html'],
+  ['옛 가이드 · 앱 가이드 · 노션 주소 링크', (h) => h.match(/<a\b[^>]*href="https?:\/\/(?:(?:crm-guide|app-guide)\.bodycodi\.com|[^"]*notion\.(?:so|site|com))[^"]*"/g), 'html'],
   ['첨부 파일이라 적었는데 받을 링크가 없음', (h) => { const t = plain(h); const m = t.match(/📎\s*(첨부 )?파일[^<]{0,60}/g); return m && !/<a [^>]*href="[^"]*\.(pdf|xlsx?|docx?|hwp|zip)/i.test(h) ? m : null; }, 'html', 'guide'],
   ['손님 화면에 안쪽 말(운영팀 확인 · 초안)', (h) => (plain((h.match(/<main[\s\S]*<\/main>/) || [''])[0]).match(/운영팀\s*확인|초안\s*안내|사내\s*확인용|\[?초안\]?/g)), 'html'],
   ['자주 묻는 질문 답이 「○○에서 확인」인데 링크 없음', (h) => (h.match(/<div class="ans">((?:(?!<\/div>)[\s\S])*)<\/div>/g) || []).filter((a) => /(요금\s*안내|가격|소개|신청|상담)\s*(페이지|사이트)에서\s*(자세히\s*)?확인/.test(plain(a)) && !/<a /.test(a)), 'html'],
