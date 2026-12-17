@@ -707,6 +707,7 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
   fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage());
   const moved = writeOldLinks(problems);
+  const mapped = require('./seo.js').finish(DIST, allGuides);
   // 소식 줄은 소식 화면과 같은 목록(noticeList)만 · 같은 글의 머리 조각이 있으면 그 조각에 소식 제목을 덧붙임(같은 글이 두 줄로 안 나옴)
   noticeList(site, guides).forEach((n) => {
     const head = n.guide && index.find((e) => e.g === n.guide && !e.a && !e.u);
@@ -718,7 +719,7 @@ function build() {
   // 화면에선 단추 모양으로 바꾸는 [ ] 표시는 검색 제목 · 요약에서 글자만 남김
   index.forEach((e) => { e.h = e.h.replace(/[\[\]]/g, ''); if (e.t) e.t = e.t.replace(/[\[\]]/g, ''); });
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
-  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · 옛 주소 ${moved}개 이음 · dist/ 에 만듦`);
+  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · 옛 주소 ${moved}개 이음 · 사이트맵 ${mapped}쪽 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
   // 만든 쪽 글자 검사(점검.js) — 같은 문제가 다시 생기면 여기서 걸림
   const chk = require('./점검.js'); const { found, waits } = chk.check({ withWaits: true }); const wn = chk.writeWaits(waits);
