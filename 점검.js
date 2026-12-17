@@ -116,6 +116,37 @@ function checkIndex(found) {
   });
 }
 
+// 12-17 대표님: 수정이 쌓여도 결정 · 규칙이 서로 어긋나지 않게 — 정해진 용어 · 사이트 데이터 짝 · 글끼리 같은 말 대조(전체 단위)
+function checkRules(found) {
+  const add = (name, where, ex) => { (found[name] = found[name] || []).push([where, 1, String(ex).slice(0, 80)]); };
+  // ① 정해진 말(12-16 대표님): 「N일차」 대신 「N단계」 · 「N편」 숫자는 손님 화면에 안 씀 (행사 이름 안의 「박람회 2일차」는 제외)
+  for (const file of walk(DIST)) {
+    if (!/\.html$/.test(file) || /[\\/]assets[\\/]/.test(file)) continue;
+    const rel = path.relative(DIST, file).replace(/\\/g, '/');
+    const t = plain(fs.readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '));
+    let m = t.match(/.{0,12}\d+일차(?!.{0,6}\(\d)/); if (m && !/박람회|행사|부스/.test(m[0])) add('정해진 말 어긋남: 「N일차」(→ 「N단계」)', rel, m[0]);
+    m = t.match(/.{0,12}\d+편(?![가-힣])/); if (m) add('정해진 말 어긋남: 「N편」 숫자(손님 화면에 안 씀)', rel, m[0]);
+    // ② 같은 말을 글마다 다르게 설명 — 「연결된 모든 스케줄 수정」은 왼쪽 그룹수업 설정만 · 강사 · 공개는 일괄 변경/취소
+    const i = t.indexOf('연결된 모든 스케줄 수정');
+    if (i >= 0) { const seg = t.slice(Math.max(0, i - 80), i + 160); if (/(담당 강사|강사|공개 여부|장소).{0,20}(함께|같이|모두|전부) (바뀌|수정|적용)/.test(seg)) add('같은 단추를 글마다 다르게 설명: 「연결된 모든 스케줄 수정」 범위', rel, seg); }
+  }
+  // ③ 사이트 데이터 짝 — 시작 단계 · 자주 묻는 질문이 가리키는 글이 실제로 있는지
+  try {
+    const site = JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8'));
+    const have = (sl) => fs.existsSync(path.join(DIST, 'guides', sl, 'index.html'));
+    ((site.lines && site.lines.list) || []).forEach((l) => (l.days || []).forEach((d) => (d.slugs || []).forEach((sl) => { if (!have(sl)) add('시작 단계가 없는 글을 가리킴', 'site.json ' + l.id + ' ' + d.t, sl); })));
+    (site.faq || []).forEach((q) => { const sl = q.guide || q.slug; if (sl && !have(sl)) add('자주 묻는 질문이 없는 글을 가리킴', 'site.json faq', sl); });
+  } catch (e) { add('site.json 을 읽지 못함', 'site.json', e.message); }
+  // ④ 다른 세션과 겹침 — 내려받지 않은 올린 글 · 안 올린 내 수정이 같은 파일을 건드리는지
+  try {
+    const cp = require('child_process'); const g = (a) => cp.execSync('git ' + a, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    g('fetch -q'); const [ahead, behind] = g('rev-list --left-right --count HEAD...@{u}').split(/\s+/).map(Number);
+    if (behind > 0) add('다른 사람(세션)이 먼저 올린 것이 있음 — 올리기 전에 내려받아 겹침 확인', 'git', behind + '개 앞섬 (내 ' + ahead + '개)');
+    const mine = new Set(g('status --porcelain').split('\n').map((x) => x.slice(3).trim()).filter(Boolean));
+    if (behind > 0 && mine.size) { const theirs = new Set(g('diff --name-only HEAD...@{u}').split('\n').filter(Boolean)); const both = [...mine].filter((x) => theirs.has(x)); if (both.length) add('같은 파일을 둘이 고침(충돌 위험)', 'git', both.join(', ')); }
+  } catch (e) { /* 저장소 밖이거나 연결이 없으면 건너뜀 */ }
+}
+
 function check(opts = {}) {
   const found = {}, waits = {};
   for (const file of walk(DIST)) {
@@ -135,6 +166,7 @@ function check(opts = {}) {
     }
   }
   checkIndex(found);
+  checkRules(found);
   // 센터 수 · 회원 수가 글마다 다름 — 결정 대기 묶음으로만 보여 줌(걸림에는 안 셈)
   const nums = {};
   const gd = path.join(DIST, 'guides');
