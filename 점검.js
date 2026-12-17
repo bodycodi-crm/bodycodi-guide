@@ -119,16 +119,30 @@ function checkIndex(found) {
 // 12-17 대표님: 수정이 쌓여도 결정 · 규칙이 서로 어긋나지 않게 — 정해진 용어 · 사이트 데이터 짝 · 글끼리 같은 말 대조(전체 단위)
 function checkRules(found) {
   const add = (name, where, ex) => { (found[name] = found[name] || []).push([where, 1, String(ex).slice(0, 80)]); };
-  // ① 정해진 말(12-16 대표님): 「N일차」 대신 「N단계」 · 「N편」 숫자는 손님 화면에 안 씀 (행사 이름 안의 「박람회 2일차」는 제외)
+  // ①② 정해진-말.json 대장대로 모든 쪽 검사 — 규칙 한 줄 = 객체 하나 · 규칙마다 시험 글자로 규칙 자체도 검사
+  let rules = [];
+  try { rules = JSON.parse(fs.readFileSync(path.join(__dirname, '정해진-말.json'), 'utf8')).규칙 || []; } catch (e) { add('정해진-말.json 을 읽지 못함', '정해진-말.json', e.message); }
+  const rx = (p) => { const f = /^\(\?i\)/.test(p); return new RegExp(f ? p.slice(4) : p, f ? 'i' : ''); };
+  const seen = new Set();
+  const hit = (r, t) => {
+    if (r.종류 === '금지') { const m = t.match(new RegExp('.{0,12}(?:' + rx(r['찾을 말']).source + ')', rx(r['찾을 말']).flags)); return m && !(r.예외 && rx(r.예외).test(m[0])) ? m[0] : null; }
+    if (r.종류 === '근처금지') { const i = t.indexOf(r['기준 말']); if (i < 0) return null; const seg = t.slice(Math.max(0, i - r.앞), i + r.뒤); return rx(r.금지).test(seg) ? seg : null; }
+    return null;
+  };
+  rules.forEach((r) => {
+    const w = '정해진-말.json ' + r.번호;
+    if (!r.번호 || seen.has(r.번호)) add('대장 번호가 비었거나 겹침', w, r.번호);
+    seen.add(r.번호);
+    ['정한 날', '정한 사람', '종류', '이름', '맞는 말', '시험'].forEach((k) => { if (!r[k]) add('대장 규칙에 빈 칸', w, k); });
+    if (r.폐지) return;
+    try { if (!hit(r, (r.시험 || {}).걸림 || '')) add('대장 규칙이 시험 글자에 안 걸림(고장)', w, r.이름); if (hit(r, (r.시험 || {}).안걸림 || (r.시험 || {})['안 걸림'] || '')) add('대장 규칙이 안 걸려야 할 글에 걸림(고장)', w, r.이름); }
+    catch (e) { add('대장 규칙 정규식 오류', w, e.message); }
+  });
   for (const file of walk(DIST)) {
     if (!/\.html$/.test(file) || /[\\/]assets[\\/]/.test(file)) continue;
     const rel = path.relative(DIST, file).replace(/\\/g, '/');
     const t = plain(fs.readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '));
-    let m = t.match(/.{0,12}\d+일차(?!.{0,6}\(\d)/); if (m && !/박람회|행사|부스/.test(m[0])) add('정해진 말 어긋남: 「N일차」(→ 「N단계」)', rel, m[0]);
-    m = t.match(/.{0,12}\d+편(?![가-힣])/); if (m) add('정해진 말 어긋남: 「N편」 숫자(손님 화면에 안 씀)', rel, m[0]);
-    // ② 같은 말을 글마다 다르게 설명 — 「연결된 모든 스케줄 수정」은 왼쪽 그룹수업 설정만 · 강사 · 공개는 일괄 변경/취소
-    const i = t.indexOf('연결된 모든 스케줄 수정');
-    if (i >= 0) { const seg = t.slice(Math.max(0, i - 80), i + 160); if (/(담당 강사|강사|공개 여부|장소).{0,20}(함께|같이|모두|전부) (바뀌|수정|적용)/.test(seg)) add('같은 단추를 글마다 다르게 설명: 「연결된 모든 스케줄 수정」 범위', rel, seg); }
+    rules.forEach((r) => { if (r.폐지) return; let m; try { m = hit(r, t); } catch (e) { return; } if (m) add(r.이름, rel, m); });
   }
   // ③ 사이트 데이터 짝 — 시작 단계 · 자주 묻는 질문이 가리키는 글이 실제로 있는지
   try {
