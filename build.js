@@ -437,7 +437,16 @@ function start30Page(lines0, guides, cats, problems) {
   // 12-16 운영팀 피드백: 「처음 시작하기」 목록 화면과 합침 — 업종 상관없는 공통 순서(categories.json 의 처음 시작하기 묶음)를 맨 앞 선택지로
   const startCat = cats.find((c) => c.id === 'start');
   const commonDays = ((startCat && startCat.flows) || []).map((f) => { const m = /^(\d+)단계\s*·\s*(.+)$/.exec(f.title); if (!m && !/^0\./.test(f.title)) problems.push(`처음 시작하기 묶음 제목이 「N단계 · 이름」 모양이 아님(공통 순서에서 빠짐): ${f.title}`); return m ? { t: m[1] + '단계', h: m[2], why: f.sub || '', slugs: f.slugs || [] } : null; }).filter(Boolean);
-  const lines = { ...lines0, list: [{ id: 'all', name: '공통 순서', color: '#004FEC', days: commonDays }, ...lines0.list] };
+  // 12-17 구조: 업종 단계가 `"ref": "공통"` 이면 글 묶음 · 제목은 공통 순서에서 받아 옴(복사본이 어긋나지 않게). 업종만의 why · tags 는 그대로 둠
+  const resolveDay = (l, d) => {
+    if (!d.ref) return d;
+    if (d.ref !== '공통') { problems.push(`업종별 30일 ${l.id} ${d.t}: ref 값은 「공통」만 가능(${d.ref})`); return null; }
+    const base = commonDays.find((x) => x.t === d.t);
+    if (!base) { problems.push(`업종별 30일 ${l.id} ${d.t}: 공통 순서에 같은 단계가 없음`); return null; }
+    return { ...base, ...d, h: base.h, slugs: base.slugs };
+  };
+  const industry = lines0.list.map((l) => ({ ...l, days: (l.days || []).map((d) => resolveDay(l, d)).filter(Boolean) }));
+  const lines = { ...lines0, list: [{ id: 'all', name: '공통 순서', color: '#004FEC', days: commonDays }, ...industry] };
   const bySlug = new Map(guides.map((g) => [g.slug, g]));
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : ''; };
   const tabs = lines.list.map((l, i) => `<a href="#${l.id}" class="s30-tab" data-line="${l.id}" style="--c:${l.color}"${i === 0 ? ' aria-current="true"' : ''}><i></i>${esc(l.name)}</a>`).join('');

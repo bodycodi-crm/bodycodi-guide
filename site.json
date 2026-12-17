@@ -415,15 +415,8 @@
         "days": [
           {
             "t": "1단계",
-            "h": "계정 받고 처음 할 일",
-            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
-            "slugs": [
-              "crm-shortcut-13b2",
-              "center-hours-policy",
-              "staff-register",
-              "staff-permission",
-              "data-migration"
-            ]
+            "ref": "공통",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요."
           },
           {
             "t": "2단계",
@@ -539,15 +532,8 @@
         "days": [
           {
             "t": "1단계",
-            "h": "계정 받고 처음 할 일",
-            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
-            "slugs": [
-              "crm-shortcut-13b2",
-              "center-hours-policy",
-              "staff-register",
-              "staff-permission",
-              "data-migration"
-            ]
+            "ref": "공통",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요."
           },
           {
             "t": "2단계",
@@ -665,15 +651,8 @@
         "days": [
           {
             "t": "1단계",
-            "h": "계정 받고 처음 할 일",
-            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
-            "slugs": [
-              "crm-shortcut-13b2",
-              "center-hours-policy",
-              "staff-register",
-              "staff-permission",
-              "data-migration"
-            ]
+            "ref": "공통",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요."
           },
           {
             "t": "2단계",
@@ -782,15 +761,8 @@
         "days": [
           {
             "t": "1단계",
-            "h": "계정 받고 처음 할 일",
-            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요.",
-            "slugs": [
-              "crm-shortcut-13b2",
-              "center-hours-policy",
-              "staff-register",
-              "staff-permission",
-              "data-migration"
-            ]
+            "ref": "공통",
+            "why": "권한부터 나눠 두면 처음 쓰는 직원이 잘못 눌러 생기는 일이 줄어요."
           },
           {
             "t": "2단계",
