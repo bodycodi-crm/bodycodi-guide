@@ -436,7 +436,7 @@ function lineMap(lines, cats, guides) {
 function start30Page(lines0, guides, cats, problems) {
   // 12-16 운영팀 피드백: 「처음 시작하기」 목록 화면과 합침 — 업종 상관없는 공통 순서(categories.json 의 처음 시작하기 묶음)를 맨 앞 선택지로
   const startCat = cats.find((c) => c.id === 'start');
-  const commonDays = ((startCat && startCat.flows) || []).map((f) => { const m = /^(\d+)단계\s*·\s*(.+)$/.exec(f.title); return m ? { t: m[1] + '단계', h: m[2], why: f.sub || '', slugs: f.slugs || [] } : null; }).filter(Boolean);
+  const commonDays = ((startCat && startCat.flows) || []).map((f) => { const m = /^(\d+)단계\s*·\s*(.+)$/.exec(f.title); if (!m && !/^0\./.test(f.title)) problems.push(`처음 시작하기 묶음 제목이 「N단계 · 이름」 모양이 아님(공통 순서에서 빠짐): ${f.title}`); return m ? { t: m[1] + '단계', h: m[2], why: f.sub || '', slugs: f.slugs || [] } : null; }).filter(Boolean);
   const lines = { ...lines0, list: [{ id: 'all', name: '공통 순서', color: '#004FEC', days: commonDays }, ...lines0.list] };
   const bySlug = new Map(guides.map((g) => [g.slug, g]));
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : ''; };

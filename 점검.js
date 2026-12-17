@@ -142,7 +142,8 @@ function checkRules(found) {
     if (!/\.html$/.test(file) || /[\\/]assets[\\/]/.test(file)) continue;
     const rel = path.relative(DIST, file).replace(/\\/g, '/');
     const t = plain(fs.readFileSync(file, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '));
-    rules.forEach((r) => { if (r.폐지) return; let m; try { m = hit(r, t); } catch (e) { return; } if (m) add(r.이름, rel, m); });
+    const sl = (rel.match(/^guides\/([^/]+)\//) || [])[1];
+    rules.forEach((r) => { if (r.폐지 || (sl && ((r['제외 글'] || []).includes(sl) || waiting(r.이름, sl)))) return; let m; try { m = hit(r, t); } catch (e) { return; } if (m) add(r.이름, rel, m); });
   }
   // ③ 사이트 데이터 짝 — 시작 단계 · 자주 묻는 질문이 가리키는 글이 실제로 있는지
   try {
@@ -151,13 +152,18 @@ function checkRules(found) {
     ((site.lines && site.lines.list) || []).forEach((l) => (l.days || []).forEach((d) => (d.slugs || []).forEach((sl) => { if (!have(sl)) add('시작 단계가 없는 글을 가리킴', 'site.json ' + l.id + ' ' + d.t, sl); })));
     (site.faq || []).forEach((q) => { const sl = q.guide || q.slug; if (sl && !have(sl)) add('자주 묻는 질문이 없는 글을 가리킴', 'site.json faq', sl); });
   } catch (e) { add('site.json 을 읽지 못함', 'site.json', e.message); }
-  // ④ 다른 세션과 겹침 — 내려받지 않은 올린 글 · 안 올린 내 수정이 같은 파일을 건드리는지
+  // ④ 다른 세션과 겹침 — 앞섬은 알림만(걸림 아님) · 내 수정(올린 것 · 안 올린 것 모두)이 남이 먼저 올린 파일과 겹치면 걸림 · 자동 배포(CI)에서는 건너뜀
   try {
-    const cp = require('child_process'); const g = (a) => cp.execSync('git ' + a, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (process.env.CI) throw new Error('ci');
+    const cp = require('child_process'); const g = (a) => cp.execSync('git -c core.quotepath=false ' + a, { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     g('fetch -q'); const [ahead, behind] = g('rev-list --left-right --count HEAD...@{u}').split(/\s+/).map(Number);
-    if (behind > 0) add('다른 사람(세션)이 먼저 올린 것이 있음 — 올리기 전에 내려받아 겹침 확인', 'git', behind + '개 앞섬 (내 ' + ahead + '개)');
-    const mine = new Set(g('status --porcelain').split('\n').map((x) => x.slice(3).trim()).filter(Boolean));
-    if (behind > 0 && mine.size) { const theirs = new Set(g('diff --name-only HEAD...@{u}').split('\n').filter(Boolean)); const both = [...mine].filter((x) => theirs.has(x)); if (both.length) add('같은 파일을 둘이 고침(충돌 위험)', 'git', both.join(', ')); }
+    if (behind > 0) {
+      console.log('알림: 다른 사람(세션)이 먼저 올린 것이 ' + behind + '개 있어요 — 올리기 전에 git pull 로 받아 주세요(내 ' + ahead + '개).');
+      const mine = new Set([...g('status --porcelain').split('\n').map((x) => x.slice(3).trim()), ...g('diff --name-only @{u}...HEAD').split('\n')].filter(Boolean));
+      const theirs = new Set(g('diff --name-only HEAD...@{u}').split('\n').filter(Boolean));
+      const both = [...mine].filter((x) => theirs.has(x));
+      if (both.length) add('같은 파일을 둘이 고침(충돌 위험)', 'git', both.join(', '));
+    }
   } catch (e) { /* 저장소 밖이거나 연결이 없으면 건너뜀 */ }
 }
 
