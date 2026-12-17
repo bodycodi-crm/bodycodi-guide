@@ -161,6 +161,21 @@ function checkRules(found) {
       fs.readdirSync(path.join(__dirname, 'content')).forEach((d) => { const f = path.join(__dirname, 'content', d, 'content.html'); if (fs.existsSync(f)) scan('content/' + d, fs.readFileSync(f, 'utf8')); });
       ['home', 'notice', 'faq', 'lines'].forEach((k) => scan('site/' + k + '.json', JSON.stringify(site[k])));
     }
+    // 12-17 D-345 소식과 이용 가이드 역할 나눔 — ① 소식 제목에 날짜 · 배포 문구를 쓰지 않음(날짜는 목록이 월로 따로 보여 줌) ② 소식 전용 글(category news)은 짧게 + 이용 가이드 글 링크 + 소식 목록에 있어야 함
+    {
+      const NEWS_TITLE_BAD = /\d+월\s*\d+일|배포\s*(완료|예정)?|오늘\s*출시/;
+      (site.notice || []).forEach((n) => { if (NEWS_TITLE_BAD.test(n.title || '')) add('소식 제목에 날짜 · 배포 문구', 'site/notice.json', n.title); });
+      const listed = new Set((site.notice || []).map((n) => n.guide).filter(Boolean));
+      fs.readdirSync(path.join(__dirname, 'content')).forEach((d) => {
+        const gj = path.join(__dirname, 'content', d, 'guide.json'); if (!fs.existsSync(gj)) return;
+        const g = JSON.parse(fs.readFileSync(gj, 'utf8')); if (g.category !== 'news') return;
+        const raw = fs.readFileSync(path.join(__dirname, 'content', d, 'content.html'), 'utf8');
+        if (!listed.has(d)) add('소식 전용 글이 소식 목록에 없음', 'content/' + d, 'site/notice.json 에 줄 필요');
+        const len = plain(raw).length; if (len > 700) add('소식 전용 글이 너무 김(700자 안 · 자세한 건 이용 가이드 글로)', 'content/' + d, len + '자');
+        const to = [...raw.matchAll(/href="\.\.\/([^/"]+)\/index\.html"/g)].map((x) => x[1]).filter((x) => { const f = path.join(__dirname, 'content', x, 'guide.json'); return fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).category !== 'news'; });
+        if (!to.length) add('소식 전용 글에 이용 가이드 글 링크가 없음', 'content/' + d, '「👉 자세한 사용법」 링크 필요');
+      });
+    }
     // 12-17 FAQ 짧은 답의 숫자는 연결된 글에도 같은 숫자로 있어야 함(예: 센터 수 2500 ↔ 4,200 어긋남 방지)
     (site.faq || []).forEach((q) => {
       const sl = q.guide || q.slug; if (!sl || !have(sl)) return;

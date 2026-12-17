@@ -286,7 +286,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    <nav class="crumb">${g.category === 'news' ? `<a href="../../notice/index.html">바디코디 소식</a>` : g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
     ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
@@ -311,7 +311,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
     </div>
   </div>
 </main>`;
-  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive ? 'notice' : 'guide' });
+  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive || g.category === 'news' ? 'notice' : 'guide' });
 }
 
 // 새로 나온 기능 = 원래 노션 이용가이드에 글이 올라온 달(added) 순서 · 같은 달은 노션 글 번호(addedKey · 시간순으로 늘어남) 순 · 최근 6편만
