@@ -215,15 +215,21 @@
     });
   }
   (function () { var hd = document.querySelector('.top'); if (!hd || document.querySelector('.stepbar')) return; var f = function () { document.documentElement.style.scrollPaddingTop = (hd.offsetHeight + 16) + 'px'; }; f(); window.addEventListener('resize', f); })();
-  // 12-16 시작 단계 화면에서 들어온 글(주소 끝 ?from=start30#업종)에만 「돌아가기」 줄 표시 — 기록을 따로 저장하지 않고 주소 꼬리만 읽음
+  // 12-16 시작 단계 화면에서 들어온 글(주소 끝 ?from=start30&line=업종)에만 「돌아가기」 줄 표시 · 글 안의 다른 글 링크에도 같은 꼬리표를 이어 붙임 — 기록을 따로 저장하지 않고 주소 꼬리만 읽음
   (function () {
-    var m = /[?&]from=start30/.test(location.search); if (!m) return;
+    if (!/[?&]from=start30(&|$)/.test(location.search)) return;
+    var lm = /[?&]line=([a-z0-9_-]+)/.exec(location.search); var line = lm ? lm[1] : '';
     var crumb = document.querySelector('.crumb'); if (!crumb) return;
-    var line = (location.hash || '').replace('#', '');
     var back = document.createElement('a');
     back.className = 'back-start';
     back.href = '../../start30/index.html' + (line ? '#' + line : '');
     back.textContent = '← 처음 시작하기로 돌아가기';
     crumb.parentNode.insertBefore(back, crumb);
+    var tail = 'from=start30' + (line ? '&line=' + line : '');
+    [].slice.call(document.querySelectorAll('main a[href]')).forEach(function (a) {
+      var h = a.getAttribute('href');
+      var m = /^(\.\.\/[^/]+\/index\.html)(#.*)?$/.exec(h);
+      if (m && a !== back) a.setAttribute('href', m[1] + '?' + tail + (m[2] || ''));
+    });
   })();
 })();
