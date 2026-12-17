@@ -9,10 +9,11 @@ const CONTENT = path.join(ROOT, 'content');
 const DIST = path.join(ROOT, 'dist');
 const ASSETS = path.join(ROOT, 'assets');
 
+const CONTACT = require('./site-load.js').loadSite().contact;
 const SITE = {
   name: '바디코디 이용 가이드',
-  phone: '02-2676-6060',
-  kakao: 'https://pf.kakao.com/_WaLZC/chat',
+  phone: CONTACT['전화'], // 정본 = site/contact.json
+  kakao: CONTACT['카카오'],
   trial: false, // 12-15 대표님: 시험판 표시 끔(true 면 다시 보임) → 「시험판」 표시가 모두 사라짐
 };
 
@@ -653,6 +654,7 @@ function build() {
   rmrf(DIST);
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
   copyDir(ASSETS, path.join(DIST, 'assets'));
+  { const sj = path.join(DIST, 'assets', 'site.js'); fs.writeFileSync(sj, fs.readFileSync(sj, 'utf8').split('{{전화}}').join(CONTACT['전화'])); } // 12-17 검색 안내의 전화번호를 contact.json 에서
   const cats = JSON.parse(fs.readFileSync(path.join(ROOT, 'categories.json'), 'utf8'));
   const slugs = fs.readdirSync(CONTENT).filter((d) => fs.existsSync(path.join(CONTENT, d, 'guide.json')));
   // hidden: true 인 글은 만들지 않음(내용을 받을 때까지 숨김 · 대표님 확인 02 4번)

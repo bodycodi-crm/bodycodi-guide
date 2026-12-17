@@ -84,7 +84,7 @@
     sel = -1;
     if (!q.trim()) { res.innerHTML = '<p class="hint">하고 싶은 일을 그대로 적어 보세요. 예: 「만료 예정 회원」, 「한 명이 못 오면」, 「스토어 주소」</p>'; return; }
     var r = search(q), ws = tokens(q);
-    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터(02-2676-6060)로 문의해 주세요.</p>'; return; }
+    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터({{전화}})로 문의해 주세요.</p>'; return; }
     var html = '', last = '';
     r.forEach(function (x) {
       var e = x.e;

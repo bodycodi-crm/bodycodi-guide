@@ -151,6 +151,16 @@ function checkRules(found) {
     const have = (sl) => fs.existsSync(path.join(DIST, 'guides', sl, 'index.html'));
     ((site.lines && site.lines.list) || []).forEach((l) => (l.days || []).forEach((d) => (d.slugs || []).forEach((sl) => { if (!have(sl)) add('시작 단계가 없는 글을 가리킴', 'site/lines.json ' + l.id + ' ' + d.t, sl); })));
     (site.faq || []).forEach((q) => { const sl = q.guide || q.slug; if (sl && !have(sl)) add('자주 묻는 질문이 없는 글을 가리킴', 'site/faq.json', sl); });
+    // 12-17 고객센터 연락처 정본 = site/contact.json — 글 · 자료에 직접 적힌 같은 종류 값이 다르면 걸림(자기 회사 02-2676-xxxx · 바디코디 카카오 채널 주소)
+    {
+      const ct = site.contact;
+      const scan = (name, raw) => {
+        (raw.match(/pf\.kakao\.com\/_[A-Za-z0-9]+(?:\/chat)?/g) || []).forEach((u) => { if (!('https://' + u).startsWith(ct['카카오'])) add('연락처가 정본과 다름(카카오)', name, u); });
+        (raw.match(/02-2676-\d{4}/g) || []).forEach((n) => { if (n !== ct['전화']) add('연락처가 정본과 다름(전화)', name, n); });
+      };
+      fs.readdirSync(path.join(__dirname, 'content')).forEach((d) => { const f = path.join(__dirname, 'content', d, 'content.html'); if (fs.existsSync(f)) scan('content/' + d, fs.readFileSync(f, 'utf8')); });
+      ['home', 'notice', 'faq', 'lines'].forEach((k) => scan('site/' + k + '.json', JSON.stringify(site[k])));
+    }
     // 12-17 FAQ 짧은 답의 숫자는 연결된 글에도 같은 숫자로 있어야 함(예: 센터 수 2500 ↔ 4,200 어긋남 방지)
     (site.faq || []).forEach((q) => {
       const sl = q.guide || q.slug; if (!sl || !have(sl)) return;

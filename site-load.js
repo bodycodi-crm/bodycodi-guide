@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, 'site');
-const KEYS = ['home', 'notice', 'faq', 'lines'];
+const KEYS = ['home', 'notice', 'faq', 'lines', 'contact'];
 function loadSite() {
   if (fs.existsSync(path.join(__dirname, 'site.json'))) throw new Error('옛 site.json 이 남아 있어요 — 자료는 site/ 폴더 파일이 정본이에요(site.json 은 지워 주세요)');
   const site = {};
