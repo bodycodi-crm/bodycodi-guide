@@ -236,3 +236,7 @@
 
 // 12-18 비페이 무이자 할부 떠 있는 버튼: 닫으면 오늘은 다시 안 뜸
 (function(){var el=document.querySelector('[data-float-pay]');if(!el)return;var k='floatPayClosed',d=new Date().toISOString().slice(0,10);try{if(localStorage.getItem(k)===d)return}catch(e){}el.hidden=false;el.querySelector('button').addEventListener('click',function(){el.hidden=true;try{localStorage.setItem(k,d)}catch(e){}})})();
+
+// 12-18 방문 집계: 운영 주소(crm-guide.bodycodi.com)에서만 옛 사이트와 같은 구글 태그 매니저를 켬 · 개발 사이트는 안 셈 · 무이자 버튼 누름은 float_pay_click 으로 기록
+(function(){var w=window;w.dataLayer=w.dataLayer||[];var b=document.querySelector("[data-float-pay] a");if(b)b.addEventListener("click",function(){w.dataLayer.push({event:"float_pay_click",page_path:location.pathname})});
+if(location.hostname!=="crm-guide.bodycodi.com")return;w.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtm.js?id=GTM-5N8NHBDW";document.head.appendChild(s)})();
