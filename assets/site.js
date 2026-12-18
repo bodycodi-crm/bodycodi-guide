@@ -233,3 +233,6 @@
     });
   })();
 })();
+
+// 12-18 비페이 무이자 할부 떠 있는 버튼: 닫으면 오늘은 다시 안 뜸
+(function(){var el=document.querySelector('[data-float-pay]');if(!el)return;var k='floatPayClosed',d=new Date().toISOString().slice(0,10);try{if(localStorage.getItem(k)===d)return}catch(e){}el.hidden=false;el.querySelector('button').addEventListener('click',function(){el.hidden=true;try{localStorage.setItem(k,d)}catch(e){}})})();

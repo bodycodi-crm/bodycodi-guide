@@ -249,6 +249,7 @@ ${body}
   <div class="search-res"></div>
 </div></div>
 <div class="lightbox" hidden><img alt=""><button type="button" class="close">닫기 ✕</button></div>
+<div class="float-pay" data-float-pay hidden><a href="${CONTACT['무이자할부']}" target="_blank" rel="noopener">💳 이번 달 무이자 할부 <i aria-hidden="true">↗</i></a><button type="button" aria-label="이 안내 닫기">✕</button></div>
 <script src="${up}assets/search-index.js"></script>
 <script src="${up}assets/site.js"></script>
 </body></html>`;
