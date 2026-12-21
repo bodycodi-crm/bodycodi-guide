@@ -33,7 +33,7 @@
     { "옛 제목": "회원앱으로 결제 요청보내기", "옛 주소": ["9e92220f-2fbf-45fe-98f2-0bbb32d4c473"], "새 주소": "/guides/app-payment-request-9e92/" },
     { "옛 제목": "토스 x 바디코디 결제 단말기(POS) 출시", "옛 주소": ["pos_promotion", "182dbf70-9a07-4145-9cce-f30b95aef2b2"], "새 주소": "/guides/toss-pos-launch-a81e/" },
     { "옛 제목": "바디코디 x 토스POS기 안내 가이드", "옛 주소": ["672b1882-fb40-400f-ba32-51dab32691a7"], "새 주소": "/guides/toss-pos-launch-a81e/" },
-    { "옛 제목": "문화비소득공제 사업자 등록 안내", "옛 주소": ["38e2e423-5830-80e1-8e6e-f2956ffada20"], "새 주소": "/guides/toss-addendum-guide/", "메모": "같은 글(culture-tax-business-38e2)이 숨김이라 가까운 글로 보내요. 숨김을 풀면 새 주소를 그 글로 바꿔요." },
+    { "옛 제목": "문화비소득공제 사업자 등록 안내", "옛 주소": ["38e2e423-5830-80e1-8e6e-f2956ffada20"], "새 주소": "/guides/toss-terminal-fee-2d52/", "메모": "같은 글(culture-tax-business-38e2)이 숨김이라 가까운 글로 보내요. 숨김을 풀면 새 주소를 그 글로 바꿔요. (12-21 부속합의서 글도 숨겨 토스단말기 수수료 글로 바꿈)" },
 
     { "옛 제목": "브라우저 알림 설정하기", "옛 주소": ["ed0ee3de-7775-4a14-ad01-574590f01f83"], "새 주소": "/guides/checkin-alert-web-1b62/" },
     { "옛 제목": "GREET 얼굴인식 장비 알아보기", "옛 주소": ["greet_event", "2e12e423-5830-80e5-8204-c877b4ca5bd5"], "새 주소": "/guides/greet-face-device-2e12/" },
