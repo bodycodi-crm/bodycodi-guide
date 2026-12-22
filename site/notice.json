@@ -1,8 +1,18 @@
 [
   {
+    "title": "[강사앱] 강사님 휴대폰으로 참깨 출입문을 열 수 있어요",
+    "guide": "instructor-app-door-open-news-8043",
+    "date": "2026-12-21"
+  },
+  {
     "title": "[그룹수업] 회원이 예약 취소 없이 자리를 바꿀 수 있어요",
     "guide": "group-seat-change-news-8a41",
     "date": "2026-12-17"
+  },
+  {
+    "title": "[강사앱] 강사님마다 회원 전화번호를 가릴 수 있어요",
+    "guide": "instructor-app-member-phone-news-8028",
+    "date": "2026-12-06"
   },
   {
     "title": "“이용권 판매 기능” 업그레이드 안내",
