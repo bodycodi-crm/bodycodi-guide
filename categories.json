@@ -447,7 +447,7 @@
           "instructor-app-use-2721",
           "instructor-app-highlights-e77b",
           "instructor-app-mypage-1d97",
-          "instructor-app-door-open-43d2",
+          "instructor-app-door-open-7c41",
           "instructor-app-members-3320",
           "instructor-app-member-phone-42e2",
           "instructor-app-classes-0ac9",
@@ -459,7 +459,8 @@
         "title": "관리자앱",
         "slugs": [
           "admin-app-use-ecc2",
-          "admin-app-schedule"
+          "admin-app-schedule",
+          "admin-app-group-class-6b2f"
         ]
       }
     ]
