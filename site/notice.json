@@ -1,5 +1,15 @@
 [
   {
+    "title": "[운동일지] PC에서도 회원 운동일지를 쓸 수 있어요",
+    "guide": "member-workout-log-news-80cc",
+    "date": "2026-12-22"
+  },
+  {
+    "title": "[그룹수업] 회원이 회원앱에서 직접 결석 처리할 수 있어요",
+    "guide": "member-app-absent-news-801a",
+    "date": "2026-12-22"
+  },
+  {
     "title": "[관리자앱] 그룹수업 개설부터 예약 · 출석까지 할 수 있어요",
     "guide": "admin-app-group-class-news-2d81",
     "date": "2026-12-18"

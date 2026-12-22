@@ -169,7 +169,8 @@
           "ot-consult-manage-3482",
           "ot-consult-beta-3452",
           "ot-command-center-40d2",
-          "ot-reject-followup"
+          "ot-reject-followup",
+          "member-workout-log-43e2"
         ]
       }
     ]
@@ -260,6 +261,7 @@
         "title": "출석하고 운영하기",
         "slugs": [
           "class-attendance",
+          "member-app-absent-43e2",
           "group-weekly-copy-b6d7",
           "group-instructor-change-e031",
           "group-class-bulk-cancel-19a2",
