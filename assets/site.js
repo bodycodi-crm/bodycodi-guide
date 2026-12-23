@@ -84,7 +84,7 @@
     sel = -1;
     if (!q.trim()) { res.innerHTML = '<p class="hint">하고 싶은 일을 그대로 적어 보세요. 예: 「만료 예정 회원」, 「한 명이 못 오면」, 「스토어 주소」</p>'; return; }
     var r = search(q), ws = tokens(q);
-    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터({{전화}})로 문의해 주세요.</p>'; return; }
+    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터로 문의해 주세요.</p><div class="help ask"><a class="tel" href="tel:' + '{{전화}}'.replace(/-/g, '') + '">☎ {{전화}}</a><p>평일 오전 10시 ~ 오후 6시</p><div class="hb"><a href="{{카카오}}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div></div>'; return; }
     var html = '', last = '';
     r.forEach(function (x) {
       var e = x.e;
@@ -108,7 +108,7 @@
   res.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
   input.addEventListener('input', render);
   input.addEventListener('keydown', function (e) {
-    var items = res.querySelectorAll('a');
+    var items = res.querySelectorAll('a:not(.ask a)'); // 결과 없음 안내의 전화 · 카카오톡은 Enter 로 눌리지 않게 뺌
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));

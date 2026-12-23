@@ -490,6 +490,14 @@ function start30Page(lines0, guides, cats, problems) {
 }
 
 // ---------- HOME · 소식 · 자주 묻는 질문 ----------
+// 첫 화면 「지금 안 돼요」의 at(글 속 장 제목) → 그 장의 자리(s번호) · 못 찾으면 빈 글자(점검에 걸림)
+function secId(q) {
+  const f = path.join(CONTENT, q.guide, 'content.html');
+  if (!fs.existsSync(f)) return '';
+  const heads = [...fs.readFileSync(f, 'utf8').matchAll(/<h2>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1])).filter((t) => t !== '-');
+  const i = heads.findIndex((t) => t.includes(q.at));
+  return i < 0 ? '' : `s${i + 1}`;
+}
 function mainHome(guides, site, cats) {
   const h = site.home;
   const withBanner = guides.filter((g) => g.banner);
@@ -512,23 +520,19 @@ function mainHome(guides, site, cats) {
     <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small>${q.out ? '<i aria-hidden="true">↗</i>' : ''}</a>`).join('')}</div>
   </section>
 
+  <section class="wrap quickwrap">
+    <div class="bh"><h2>지금 안 돼요</h2><span>증상을 누르면 확인할 순서가 나와요</span></div>
+    <div class="trb">${(h.trouble || []).map((q) => `<a href="guides/${q.guide}/index.html${q.at ? '#' + secId(q) : ''}"><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small></a>`).join('')}</div>
+  </section>
+
   ${site.lines ? lineMap(site.lines, cats, guides) : ''}
 
   <section class="wrap quickwrap">
     <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
-    <div class="quick menus">${cats.map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
+    <div class="quick menus">${cats.filter((c) => c.id !== 'start').map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
   </section>
 
   ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
-
-  <section class="wrap blk">
-    <div class="doors">
-      <a href="notice/index.html"><span>📢</span><b>바디코디 소식</b><small>새 기능 · 업데이트 · 중요 공지</small></a>
-      <a href="guide/index.html"><span>📘</span><b>이용 가이드</b><small>메뉴별 사용 방법 · 문제 해결</small></a>
-      <a href="faq/index.html"><span>💬</span><b>자주 묻는 질문</b><small>도입 · 요금 · 데이터 옮기기</small></a>
-      <a href="${SITE.kakao}" target="_blank" rel="noopener"><span>🙋</span><b>상담 · 문의</b><small>카카오톡 · ${SITE.phone}</small></a>
-    </div>
-  </section>
 
   <section class="wrap blk two">
     <div>
@@ -655,7 +659,7 @@ function build() {
   rmrf(DIST);
   fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
   copyDir(ASSETS, path.join(DIST, 'assets'));
-  { const sj = path.join(DIST, 'assets', 'site.js'); fs.writeFileSync(sj, fs.readFileSync(sj, 'utf8').split('{{전화}}').join(CONTACT['전화'])); } // 12-17 검색 안내의 전화번호를 contact.json 에서
+  { const sj = path.join(DIST, 'assets', 'site.js'); fs.writeFileSync(sj, fs.readFileSync(sj, 'utf8').split('{{전화}}').join(CONTACT['전화']).split('{{카카오}}').join(CONTACT['카카오'])); } // 12-17 검색 안내의 전화번호를 contact.json 에서
   const cats = JSON.parse(fs.readFileSync(path.join(ROOT, 'categories.json'), 'utf8'));
   const slugs = fs.readdirSync(CONTENT).filter((d) => fs.existsSync(path.join(CONTENT, d, 'guide.json')));
   // hidden: true 인 글은 만들지 않음(내용을 받을 때까지 숨김 · 대표님 확인 02 4번)
@@ -709,6 +713,7 @@ function build() {
   });
   const site = require('./site-load.js').loadSite();
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
+  (site.home.trouble || []).forEach((q) => { if (!guides.some((g) => g.slug === q.guide)) problems.push(`첫 화면 「지금 안 돼요」의 「${q.title}」가 가리키는 글 ${q.guide} 이(가) 없거나 숨김 · 지난 소식`); else if (q.at && !secId(q)) problems.push(`첫 화면 「지금 안 돼요」의 「${q.title}」가 가리키는 장 「${q.at}」이(가) ${q.guide} 에 없음`); });
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site, cats));
   if (site.lines) { fs.mkdirSync(path.join(DIST, 'start30'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'start30', 'index.html'), start30Page(site.lines, guides, cats, problems)); }
   // 처음 시작하기 목록 화면 → 합친 시작 단계 페이지로 이어줌
