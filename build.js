@@ -695,7 +695,7 @@ function build() {
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : g.category === 'faq' ? '자주 묻는 질문' : ''));
     if (g.archive) { index.push({ g: g.slug, gt: '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
-    index.push({ g: g.slug, gt: g.short, h: g.title, a: '', k: (g.keywords || []).join('|'), t: [g.summary, strip(intro.lead || ''), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
+    index.push({ g: g.slug, gt: g.short, h: g.title, a: '', k: (g.keywords || []).join('|'), t: [g.summary, strip(intro.lead || ''), intro.notes.map(strip).join(' '), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
     index.push(...indexEntries(g, html));
   };
   cats.forEach((c) => { const list = orderedGuides(c, guides.filter((g) => g.category === c.id)); list.forEach((g, i) => buildOne(g, i, list)); });
