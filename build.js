@@ -520,16 +520,16 @@ function mainHome(guides, site, cats) {
     <div class="quick">${h.quick.map((q) => `<a href="${q.url}"${q.out ? ' target="_blank" rel="noopener"' : ''}${q.hot ? ' class="hot"' : ''}><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small>${q.out ? '<i aria-hidden="true">↗</i>' : ''}</a>`).join('')}</div>
   </section>
 
-  <section class="wrap quickwrap">
-    <div class="bh"><h2>지금 안 돼요</h2><span>증상을 누르면 확인할 순서가 나와요</span></div>
-    <div class="trb">${(h.trouble || []).map((q) => `<a href="guides/${q.guide}/index.html${q.at ? '#' + secId(q) : ''}"><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small></a>`).join('')}</div>
-  </section>
-
   ${site.lines ? lineMap(site.lines, cats, guides) : ''}
 
   <section class="wrap quickwrap">
     <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
     <div class="quick menus">${cats.filter((c) => c.id !== 'start').map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
+  </section>
+
+  <section class="wrap quickwrap">
+    <div class="bh"><h2>지금 안 돼요</h2><span>증상을 누르면 확인할 순서가 나와요</span></div>
+    <div class="trb">${(h.trouble || []).map((q) => `<a href="guides/${q.guide}/index.html${q.at ? '#' + secId(q) : ''}"><span class="qi">${q.icon}</span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small></a>`).join('')}</div>
   </section>
 
   ${withBanner.length ?`<section class="wrap blk"><div class="banners">${withBanner.map((g) => `<a href="guides/${g.slug}/index.html"><img src="guides/${g.slug}/banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.short)}"></a>`).join('')}</div></section>` : ''}
