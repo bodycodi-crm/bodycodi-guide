@@ -533,7 +533,7 @@ function mainHome(guides, site, cats) {
   <section class="wrap blk two">
     <div>
       <div class="bh"><h2>새 소식</h2><a href="notice/index.html">전체 보기 →</a></div>
-      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}${esc(noBr(n.title))}</a></li>`).join('')}</ul>
+      <ul class="nlist">${noticeList(site, guides).slice(0, 6).map((n) => `<li><a href="${n.guide ? `guides/${n.guide}/index.html` : 'notice/index.html'}">${n.important ? '<span class="imp">중요</span>' : ''}<span>${esc(noBr(n.title))}</span><small class="nd">${fmtMonth(noticeDate(n, guides.find((x) => x.slug === n.guide)))}</small></a></li>`).join('')}</ul>
     </div>
     <div>
       <div class="bh"><h2>새로 나온 사용법</h2></div>
@@ -569,7 +569,7 @@ function archiveBox(old) {
 
 // 소식 날짜: site/notice.json 소식 줄의 date(실제로 소식이 나온 날) 먼저, 없으면 글 고친 날
 const noticeDate = (n, g) => n.date || (g ? g.updated : '');
-// 소식 목록: 소식 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만(가장 최근 소식이 남음)
+// 소식 목록: 중요 공지(important)가 맨 위 · 그다음 소식 날짜 최신순(날짜 없는 것은 끝) · 같은 글 · 같은 제목은 하나만(가장 최근 소식이 남음)
 function noticeList(site, guides) {
   const seen = new Set(), seenT = new Set();
   const key = (t) => t.replace(/[^\p{L}\p{N}]/gu, '').replace(/^중요공지/, '');
@@ -587,7 +587,7 @@ function noticeList(site, guides) {
     seenT.add(key(n.title));
     out.push({ n, d: noticeDate(n, g) });
   }
-  return out.sort((a, b) => (b.d || '0').localeCompare(a.d || '0')).map((x) => x.n);
+  return out.sort((a, b) => (b.n.important ? 1 : 0) - (a.n.important ? 1 : 0) || (b.d || '0').localeCompare(a.d || '0')).map((x) => x.n);
 }
 
 function noticePage(guides, site, old) {

@@ -223,6 +223,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .nlist{list-style:none;border-top:1px solid var(--line)}
 .nlist li a{display:flex;align-items:center;gap:8px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
 .nlist li a:hover{color:var(--blue)}
+.nlist .nd{margin-left:auto;flex:none;font-size:13px;color:var(--ink3)}
 .imp{font-size:11px;font-weight:800;color:#fff;background:#E5484D;border-radius:6px;padding:2px 6px;flex:none}
 .social{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:56px}
 .social a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink2)}
