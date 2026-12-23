@@ -62,13 +62,13 @@
     {
       "icon": "🔐",
       "title": "로그인 비밀번호를 잊었어요",
-      "sub": "다시 정하는 순서 · 문의할 때 보낼 것",
+      "sub": "로그인 · 대표 관리자 · 임직원",
       "guide": "admin-password"
     },
     {
       "icon": "📱",
       "title": "회원앱이 안 돼요",
-      "sub": "접속 · 로그인 · 이용권이 안 보일 때",
+      "sub": "설치 · 로그인 · 이용권이 안 보일 때",
       "guide": "member-app-trouble"
     },
     {
@@ -92,14 +92,15 @@
     {
       "icon": "🖥️",
       "title": "CRM 화면이 이상해요",
-      "sub": "잘려 보이거나 안 뜰 때",
+      "sub": "안 뜨거나 접속이 막힐 때",
       "guide": "refresh-screen"
     },
     {
       "icon": "🙂",
       "title": "얼굴 · QR이 안 읽혀요",
-      "sub": "얼굴 등록 · 인식 · QR 출입",
-      "guide": "face-qr-checkin"
+      "sub": "얼굴 · QR · 바코드 출입",
+      "guide": "face-qr-checkin",
+      "at": "어디서 멈췄는지 가리기"
     },
     {
       "icon": "📅",
