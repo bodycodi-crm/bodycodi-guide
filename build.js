@@ -519,7 +519,6 @@ function mainHome(guides, site, cats) {
 <main class="mhome">
   <section class="mhero"><div class="wrap">
     <div class="mh-l">
-      <span class="mlogo"><img src="assets/brand/icon-bodycodi.svg" alt=""></span>
       <h1>${esc(h.title)}</h1>
       <p>${esc(h.sub)}</p>
       <button class="bigsearch" type="button" data-open-search><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>궁금한 기능을 적어 보세요 (예: 만료 예정 회원)</span></button>
