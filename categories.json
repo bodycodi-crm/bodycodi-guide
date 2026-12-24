@@ -529,5 +529,6 @@
         ]
       }
     ]
-  }
+  },
+  {"id": "for-members", "icon": "🙋", "title": "회원용 안내", "desc": "회원앱 쓰는 법 · 회원이 자주 묻는 질문", "flows": [{"title": "지금 회원앱 안내", "sub": "센터 직원용으로 새로 정리한 회원앱 안내예요. 회원에게 보내도 돼요.", "ref": true, "slugs": ["member-app-use-57c4", "member-app-schedule-9b56", "member-app-highlights-1609", "member-app-trouble"]}, {"title": "회원앱 사용 가이드 (2022년 화면)", "sub": "예전 회원용 가이드(app-guide)에서 옮겨 온 글이에요.", "slugs": ["member-app-pay-11b6", "member-app-my-pass-b85e", "member-app-checkin-2416", "member-app-group-reserve-5822", "member-app-waitlist-149c", "member-app-private-reserve-28d1", "member-app-lesson-done-6c90", "member-app-notice-feb9", "member-app-community-1d26", "member-app-ask-center-b9fd"]}, {"title": "회원이 자주 묻는 질문 (2022년)", "slugs": ["member-faq-what-babd", "member-faq-how-47be", "member-faq-link-center-06e3", "member-faq-no-center-1c8f", "member-faq-buy-pass-fe2c", "member-faq-payment-6dc9", "member-faq-safety-1c22", "member-faq-reserve-5379", "member-faq-phone-change-67d5"]}]}
 ]

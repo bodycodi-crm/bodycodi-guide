@@ -277,6 +277,7 @@ function heroTitle(g) {
   return `${esc(clean.slice(0, i))}<span class="hl">${esc(em)}</span>${esc(clean.slice(i + em.length))}`;
 }
 
+const isMemberOld = (g) => g.archive && g.category === 'for-members'; // 회원용 안내의 지난 회원 소식(app-guide 에서 옮김) — 센터 「지난 소식」과 섞지 않음
 function guidePage(g, intro, body, toc, prev, next, catTitle) {
   // 머리 상자는 소개글만: [이름]은 단추 모양 대신 굵은 글씨로 · 문단이 길면 넘치는 것은 본문 맨 앞으로
   const heroDeco = (t) => decorate(t.replace(/\[([^\[\]\n]{1,40})\]/g, '<b>$1</b>'));
@@ -298,18 +299,18 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.category === 'news' ? `<a href="../../notice/index.html">바디코디 소식</a>` : g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    <nav class="crumb">${g.category === 'news' ? `<a href="../../notice/index.html">바디코디 소식</a>` : isMemberOld(g) ? `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/for-members/index.html">${esc(catTitle)}</a><span>›</span><a href="../../guide/for-members/index.html#archive">지난 회원 소식</a>` : g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
     ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
-        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(g.archive ? '지난 소식' : catTitle)}</div>
+        <div class="eyebrow">${g.added && g.added >= '2026-09' ? '<span class="nw">NEW</span>' : ''}${esc(isMemberOld(g) ? '지난 회원 소식' : g.archive ? '지난 소식' : catTitle)}</div>
         <h1>${heroTitle(g)}</h1>
         ${intro.title && strip(intro.title).replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') !== g.title.replace(/\[[^\]]*\]/g, '').replace(/[^\p{L}\p{N}]/gu, '') ? `<p class="hook">${heroDeco(intro.title)}</p>` : ''}
         ${intro.lead ? `<p class="lead">${heroDeco(intro.lead)}</p>` : ''}${intro.paras.map((p) => `<p class="lead">${heroDeco(p)}</p>`).join('')}
         <div class="tags">${g.audience.map((a) => `<span class="chip"><i>👤</i>${esc(a)}</span>`).join('')}</div>
       </div>
     </section>
-    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtMonth(g.updated)}에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 <a href="../../guide/index.html">이용 가이드</a>에서 찾아 주세요.</div></div>` : ''}
+    ${g.archive ? `<div class="callout info oldnote"><span class="cl">ℹ️ 지난 소식이에요</span><div>${fmtMonth(g.updated)}에 올린 소식이에요. 날짜 · 행사 · 화면은 지금과 다를 수 있어요. 지금 쓰는 방법은 ${isMemberOld(g) ? '<a href="../../guide/for-members/index.html">회원용 안내</a>' : '<a href="../../guide/index.html">이용 가이드</a>'}에서 찾아 주세요.</div></div>` : ''}
     ${feats ? `<div class="fhead"><span class="pill">한눈에 보기</span></div>${feats}` : ''}
     ${notes}
   </div>
@@ -323,7 +324,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
     </div>
   </div>
 </main>`;
-  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: g.archive || g.category === 'news' ? 'notice' : 'guide' });
+  return shell({ title: `${g.short} | ${SITE.name}`, desc: g.summary, body: html, depth: 2, page: (g.archive && !isMemberOld(g)) || g.category === 'news' ? 'notice' : 'guide' });
 }
 
 // 새로 나온 기능 = 원래 노션 이용가이드에 글이 올라온 달(added) 순서 · 같은 달은 노션 글 번호(addedKey · 시간순으로 늘어남) 순 · 최근 6편만
@@ -365,7 +366,7 @@ function groupCat(c, list, problems) {
 const catCount = (c, list) => new Set(groupCat(c, list).flatMap((x) => x.items.map((g) => g.slug))).size;
 const orderedGuides = (c, list) => groupCat(c, list).flatMap((x) => x.items).filter((g, i, a) => g.category === c.id && a.indexOf(g) === i);
 
-function categoryPage(c, list, cats) {
+function categoryPage(c, list, cats, old = []) {
   const groups = groupCat(c, list);
   const catName = (id) => { const t = cats.find((x) => x.id === id); return t ? t.title : id; };
   const body = groups.map((gr) => `
@@ -385,6 +386,7 @@ function categoryPage(c, list, cats) {
   </header>
   ${c.id === 'start' ? `<a class="s30-door" href="../../start30/index.html"><b>업종별 시작 단계 따라 하기</b><span>헬스 · 필라테스와 PT · 골프 · 아파트 — 우리 업종 순서로 체크하며 따라 해요</span><em class="s30-btn">따라 하기 시작 <i aria-hidden="true">→</i></em></a>` : ''}
   <div class="cp-list">${body}<p class="cp-none" hidden>찾는 글이 없어요. 다른 말로 적어 보세요.</p></div>
+  ${archiveBox(old, '지난 회원 소식', '../..')}
 </div></main>`;
   return shell({ title: `${c.title} | ${SITE.name}`, desc: c.desc, body: html, depth: 2, page: 'guide' });
 }
@@ -559,13 +561,13 @@ function mainHome(guides, site, cats) {
   return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home', social: h.links });
 }
 
-function archiveBox(old) {
+function archiveBox(old, title = '지난 소식', up = '..') {
   if (!old.length) return '';
   const list = old.slice().sort((a, b) => b.updated.localeCompare(a.updated));
   return `
   <details class="archive" id="archive">
-    <summary>지난 소식 <span>${list.length}건</span></summary>
-    <ul class="nboard">${list.map((g) => `<li><a href="../guides/${g.slug}/index.html">
+    <summary>${esc(title)} <span>${list.length}건</span></summary>
+    <ul class="nboard">${list.map((g) => `<li><a href="${up}/guides/${g.slug}/index.html">
       <div class="nb-t">${esc(noBr(g.notice_title || g.short))}</div>
       <div class="nb-m"><span>${fmtMonth(g.updated)}</span></div></a></li>`).join('')}</ul>
   </details>`;
@@ -665,7 +667,8 @@ function build() {
   // hidden: true 인 글은 만들지 않음(내용을 받을 때까지 숨김 · 대표님 확인 02 4번)
   const allGuides = slugs.map((s) => JSON.parse(fs.readFileSync(path.join(CONTENT, s, 'guide.json'), 'utf8'))).filter((g) => !g.hidden);
   const archived = new Set(allGuides.filter((g) => g.archive).map((g) => g.slug));
-  const old = allGuides.filter((g) => g.archive);
+  const old = allGuides.filter((g) => g.archive && !isMemberOld(g));
+  const memberOld = allGuides.filter(isMemberOld);
   const guides = allGuides.filter((g) => !g.archive); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
   ALL = new Map(guides.map((g) => [g.slug, g]));
   guides.sort((a, b) => cats.findIndex((c) => c.id === a.category) - cats.findIndex((c) => c.id === b.category));
@@ -693,7 +696,7 @@ function build() {
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : g.category === 'faq' ? '자주 묻는 질문' : ''));
-    if (g.archive) { index.push({ g: g.slug, gt: '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
+    if (g.archive) { index.push({ g: g.slug, gt: isMemberOld(g) ? '지난 회원 소식' : '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
     index.push({ g: g.slug, gt: g.short, h: g.title, a: '', k: (g.keywords || []).join('|'), t: [g.summary, strip(intro.lead || ''), intro.notes.map(strip).join(' '), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
     index.push(...indexEntries(g, html));
@@ -702,6 +705,8 @@ function build() {
   guides.filter((g) => !cats.some((c) => c.id === g.category)).forEach((g, i, l) => buildOne(g, i, l));
   const oldList = old.slice().sort((a, b) => b.updated.localeCompare(a.updated)); // 지난 소식은 날짜 차례로 이전 · 다음
   oldList.forEach((g, i) => buildOne(g, i, oldList));
+  const memberOldList = memberOld.slice().sort((a, b) => b.updated.localeCompare(a.updated)); // 지난 회원 소식끼리만 이전 · 다음
+  memberOldList.forEach((g, i) => buildOne(g, i, memberOldList));
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
   fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'guide', 'index.html'), guideHome(guides, cats));
@@ -709,7 +714,7 @@ function build() {
     const list = guides.filter((g) => g.category === c.id);
     groupCat(c, list, problems); // 순서 묶음 글 이름 검사
     fs.mkdirSync(path.join(DIST, 'guide', c.id), { recursive: true });
-    fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats));
+    fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats, c.id === 'for-members' ? memberOld : []));
   });
   const site = require('./site-load.js').loadSite();
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
@@ -736,7 +741,7 @@ function build() {
   // 화면에선 단추 모양으로 바꾸는 [ ] 표시는 검색 제목 · 요약에서 글자만 남김
   index.forEach((e) => { e.h = e.h.replace(/[\[\]]/g, ''); if (e.t) e.t = e.t.replace(/[\[\]]/g, ''); });
   fs.writeFileSync(path.join(DIST, 'assets', 'search-index.js'), 'window.GUIDE_INDEX=' + JSON.stringify(index) + ';');
-  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 · 검색 조각 ${index.length}개 · 옛 주소 ${moved}개 이음 · 사이트맵 ${mapped}쪽 · dist/ 에 만듦`);
+  console.log(`글 ${guides.length}편 + 지난 소식 ${old.length}편 + 지난 회원 소식 ${memberOld.length}편 · 검색 조각 ${index.length}개 · 옛 주소 ${moved}개 이음 · 사이트맵 ${mapped}쪽 · dist/ 에 만듦`);
   if (problems.length) { console.log('문제:\n' + problems.join('\n')); process.exitCode = 1; }
   // 만든 쪽 글자 검사(점검.js) — 같은 문제가 다시 생기면 여기서 걸림
   const chk = require('./점검.js'); const { found, waits } = chk.check({ withWaits: true }); const wn = chk.writeWaits(waits);
