@@ -20,9 +20,8 @@
     {
       "icon": "📅",
       "title": "네이버 예약 연동",
-      "sub": "사전 신청하기",
-      "url": "https://m.site.naver.com/1SpSr",
-      "out": true,
+      "sub": "연동 신청 방법",
+      "url": "guides/naver-booking-link-2992/index.html",
       "hot": true
     },
     {
@@ -108,12 +107,6 @@
       "sub": "회원앱에 수업이 안 보일 때",
       "guide": "member-app-trouble",
       "at": "수업 예약이 안 될 때"
-    }
-  ],
-  "press": [
-    {
-      "title": "[플래텀] 바디코디 운영사 레드블루, AI 식단관리 서비스 신규 론칭",
-      "url": "https://platum.kr/archives/197052"
     }
   ],
   "links": [

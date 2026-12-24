@@ -218,7 +218,7 @@ function indexEntries(guide, bodyHtml) {
 }
 
 // ---------- 틀 ----------
-function shell({ title, desc, body, depth, page, root }) {
+function shell({ title, desc, body, depth, page, root, social }) {
   const up = root || (depth ? '../'.repeat(depth) : './');
   return `<!doctype html>
 <html lang="ko"><head>
@@ -240,10 +240,21 @@ function shell({ title, desc, body, depth, page, root }) {
   <button class="sbtn" type="button" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>무엇이든 찾아보세요</span><kbd>/</kbd></button>
 </div></header>
 ${body}
-<footer class="foot"><div class="foot-in">
+<footer class="foot">${social ? `<div class="foot-in fhome">
+  <div class="help">
+    <h2>도움이 필요할 때</h2>
+    <a class="tel" href="tel:${SITE.phone.replace(/-/g, '')}">☎ ${SITE.phone}</a>
+    <p>평일 오전 10시 ~ 오후 6시</p>
+    <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div>
+  </div>
+  <div class="fside">
+    <div class="social">${social.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}</div>
+    <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
+  </div>
+</div>` : `<div class="foot-in">
   <div><b>궁금한 점은 바디코디 고객센터로 문의해 주세요.</b><div class="contact"><a href="tel:${SITE.phone.replace(/-/g, '')}">📲 ${SITE.phone}</a><a href="${SITE.kakao}" target="_blank" rel="noopener">💬 카카오톡 상담</a></div></div>
   <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
-</div></footer>
+</div>`}</footer>
 <div class="search-layer" hidden><div class="search-box" role="dialog" aria-label="가이드 검색">
   <div class="search-in"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="예: 만료 예정 회원, 동반 예약 차감, 스토어 QR" autocomplete="off"><button type="button" class="close" data-close-search>닫기</button></div>
   <div class="search-res"></div>
@@ -542,21 +553,10 @@ function mainHome(guides, site, cats) {
     <div>
       <div class="bh"><h2>새로 나온 사용법</h2></div>
       <ul class="nlist">${newest.map((g) => `<li><a href="guides/${g.slug}/index.html"><span class="tag new">NEW</span> ${esc(g.short)}</a></li>`).join('')}</ul>
-      <div class="help">
-        <h3>도움이 필요할 때</h3>
-        <a class="tel" href="tel:${SITE.phone}">☎ ${SITE.phone}</a>
-        <p>평일 오전 10시 ~ 오후 6시</p>
-        <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div>
-      </div>
     </div>
   </section>
-
-  <section class="wrap blk mfoot">
-    <div class="social">${h.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}</div>
-    <p class="press">언론 소식 · ${h.press.map((p) => `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join(' · ')}</p>
-  </section>
 </main>`;
-  return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home' });
+  return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home', social: h.links });
 }
 
 function archiveBox(old) {

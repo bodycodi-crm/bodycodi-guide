@@ -220,8 +220,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .nlist li a:hover{color:var(--blue)}
 .nlist .nd{margin-left:auto;flex:none;font-size:13px;color:var(--ink3)}
 .imp{font-size:11px;font-weight:800;color:#fff;background:#E5484D;border-radius:6px;padding:2px 6px;flex:none}
-.social{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:56px}
-.social a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink2)}
+.social{display:flex;flex-wrap:wrap;gap:8px}
+.social a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink2)}
 .social a:hover{border-color:var(--blue);color:var(--blue)}
 
 /* 소식 · 질문 */
@@ -243,6 +243,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .gnb{order:3;width:100%;margin:6px -4px 0;overflow-x:auto;padding-bottom:6px}
   .gnb a{white-space:nowrap;font-size:14px}
   .two{grid-template-columns:1fr;gap:24px}
+  .fhome{padding-left:16px;padding-right:16px}
+  .fside{align-items:flex-start}
+  .fside .copy{align-self:flex-start}
 }
 @media (max-width:600px){
   .mhero h1{font-size:28px}
@@ -260,17 +263,16 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .quick b{font-size:17px;font-weight:800}
 .quick small{font-size:13px;color:var(--ink2)}
 .quick i{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;color:var(--ink3)}
-.help{margin-top:28px;background:var(--page);border-radius:var(--r);padding:20px 22px}
-.help h3{font-size:17px;font-weight:800}
+/* 첫 화면 바닥 — 고객센터 · SNS 를 한 곳에(12-24) */
+.fhome{padding-top:36px;padding-bottom:36px;align-items:stretch}
+.blk.two{margin-bottom:64px}
+.fside{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
+.help h2{font-size:17px;font-weight:800;color:var(--ink)}
 .help .tel{display:block;font-size:26px;font-weight:800;color:var(--blue);margin-top:6px}
 .help p{font-size:14px;color:var(--ink2)}
 .help .hb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .help .hb a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--ink)}
 .help .hb a:hover{border-color:var(--blue);color:var(--blue)}
-.mfoot{padding-bottom:56px}
-.mfoot .social{padding-bottom:0}
-.mfoot .press{margin-top:14px;font-size:13px;color:var(--ink3);line-height:1.7}
-.mfoot .press a{color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
 @media (max-width:900px){.quick{grid-template-columns:1fr 1fr}}
 /* 12-23 첫 화면 큰 메뉴를 모양으로 구분: 바로가기 = 카드 · 지금 안 돼요 = 한 줄 목록 · 메뉴별로 찾기 = 낮은 회색 칸 */
 .trb{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;background:var(--page);border-radius:var(--r);padding:10px 24px}
