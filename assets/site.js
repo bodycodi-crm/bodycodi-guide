@@ -11,8 +11,31 @@
   };
   var norm = function (s) { return (s || '').toLowerCase().replace(/\s+/g, ''); };
 
+  // 12-23 말하듯 적은 검색(「지역화폐 어떻게 등록해요」): 묻는 말은 빼고, 말끝(~해요 · ~하려면)과 토씨(을 · 에서)를 뗀 말로도 찾음
+  var ASK = /^(어떻게|어떡해요?|어떤|어디(에|서|에서|로)?|언제|왜|뭐|뭔가요|무엇(을|이)?|방법(은|을|이|이요)?|하는법|하는|하나요|하면|하려면|하고|하죠|해요|해야|해야하나요|되나요|돼요|되요|싶어요|싶은데요?|싶습니다|싶으면|알려줘요?|알려주세요|가능한가요|있나요|있어요|인가요|주세요|봐요|보나요|궁금해요|그냥|저희|우리)$/;
+  function stem(w) {
+    var s = w.replace(/[?!.,~]+$/, '');
+    var cut = [
+      /((하|되|시키)(려면|려고요?|고|는|나요|는데요?|는지|기|면|지|네요)|(해|돼|되)(요|서|야|도|줘요?|주세요)|(했|됐)(어요|는데요?|습니다)|할|한|될|된)$/,
+      /(으?려면|으?려고요?|나요|는데요?|어요|아요|네요|세요|는지|고|요)$/,
+      /(에서는|에서|으로|에게|한테|까지|부터|이랑|은|는|이|가|을|를|로|에|의|도|만|와|과|랑)$/
+    ];
+    for (var i = 0; i < cut.length; i++) { var c = s.replace(cut[i], ''); if (c !== s && c.length >= 2) return c; }
+    return s;
+  }
+  function ask(s) { return norm(s).replace(/^q\./, '').replace(/[?!.,~]+$/, ''); }
+  // 찾을 말만 남김(두 글자 이상 · 묻는 말 빼기). 다 빠지면 적은 그대로
+  function words(q) {
+    var all = q.trim().split(/\s+/).filter(Boolean);
+    var long = all.filter(function (w) { return w.length >= 2; });
+    if (long.length) all = long;
+    var real = all.filter(function (w) { return !ASK.test(w.replace(/[?!.,~]+$/, '')); });
+    return real.length ? real : all;
+  }
+
   function tokens(q) {
-    var t = q.trim();
+    var t = words(q).join(' '); // 묻는 말은 점수 · 칠하기에서도 뺌
+    words(q).forEach(function (w) { var s = stem(w); if (s !== w) t += ' ' + s; });
     Object.keys(SAME).forEach(function (k) { if (t.indexOf(k) >= 0) t += ' ' + SAME[k]; });
     var ws = t.split(/\s+/).filter(function (w) { return w.length >= 1; });
     // 한 글자 말(「한」「이」 등)은 다른 말이 있으면 빼서 엉뚱한 글이 안 걸리게
@@ -22,22 +45,23 @@
 
   // 검색: 적은 말이 모두 들어 있는 것만(같은 뜻 말은 하나만 맞아도 됨) · 글 이름에 맞으면 위로 · 같은 글은 한 줄
   function search(q) {
-    var raw = q.trim().split(/\s+/).filter(Boolean);
-    var longRaw = raw.filter(function (w) { return w.length >= 2; });
-    if (longRaw.length) raw = longRaw;
+    var raw = words(q);
     var ws = tokens(q);
     if (!ws.length) return [];
-    var whole = norm(q), out = [];
+    var whole = norm(q), core = norm(raw.map(stem).join('')), out = [];
     INDEX.forEach(function (e) {
       var H = norm(e.h), T = norm(e.t), G = norm(e.gt), score = 0;
       var hit = raw.filter(function (w) {
-        var alts = [w];
+        var alts = [w, stem(w)];
         Object.keys(SAME).forEach(function (k) { if (w.indexOf(k) >= 0) alts.push(SAME[k]); });
         return alts.some(function (x) { var n = norm(x); return n && (H.indexOf(n) >= 0 || T.indexOf(n) >= 0 || G.indexOf(n) >= 0); });
       }).length;
       // 12-16 운영팀 피드백: 손님 말 하나가 글에 없어도(「현장 판매 매출」) 나머지가 맞으면 아래쪽에 보여 줌
       var part = hit < raw.length;
-      if (part && !(raw.length >= 2 && hit >= raw.length - 1)) return;
+      // 글의 「찾을 말」이 적은 말 안에 통째로 들어 있으면(네 글자 이상) 나머지 말이 안 맞아도 보여 줌
+      var keyIn = function (t) { return !!e.k && t.length > 1 && e.k.split('|').some(function (k) { var nk = norm(k); return nk && (nk === t || nk.length >= 4 && t.indexOf(nk) >= 0); }); };
+      var key = keyIn(whole) ? 30 : keyIn(core) ? 15 : 0; // 적은 그대로 맞으면 더 위로
+      if (part && !key && !(raw.length >= 2 && hit >= raw.length - 1)) return;
       if (part) score -= 20;
       ws.forEach(function (w) {
         var n = norm(w); if (!n) return;
@@ -45,9 +69,10 @@
         if (H.indexOf(n) >= 0) score += 6;
         if (T.indexOf(n) >= 0) score += 2;
       });
-      if (whole.length > 1 && (G + H).indexOf(whole) >= 0) score += 12;
+      if (whole.length > 1 && ((G + H).indexOf(whole) >= 0 || core.length > 1 && (G + H).indexOf(core) >= 0)) score += 12;
       // 12-16 운영팀 피드백: 글의 「찾을 말」이 손님이 적은 말과 같으면 위로(「현장 판매 매출」 → 하루 매출 확인)
-      if (e.k && whole.length > 1 && e.k.split('|').some(function (k) { var nk = norm(k); return nk && (nk === whole || whole.indexOf(nk) >= 0 && nk.length >= 4); })) score += 30;
+      score += key;
+      if (whole.length > 4 && ask(e.h) === ask(q)) score += 30; // 질문을 글자 그대로 적었을 때
       if (!e.a && !e.u) score += 4; // 글 전체(머리)
       if (e.old) score -= 8; // 지난 소식은 아래로
       out.push({ e: e, s: score });
@@ -84,7 +109,7 @@
     sel = -1;
     if (!q.trim()) { res.innerHTML = '<p class="hint">하고 싶은 일을 그대로 적어 보세요. 예: 「만료 예정 회원」, 「한 명이 못 오면」, 「스토어 주소」</p>'; return; }
     var r = search(q), ws = tokens(q);
-    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터({{전화}})로 문의해 주세요.</p>'; return; }
+    if (!r.length) { res.innerHTML = '<p class="hint">「' + escH(q) + '」에 맞는 글이 아직 없어요. 다른 말로 찾아보거나 고객센터로 문의해 주세요.</p><div class="help ask"><a class="tel" href="tel:' + '{{전화}}'.replace(/-/g, '') + '">☎ {{전화}}</a><p>평일 오전 10시 ~ 오후 6시</p><div class="hb"><a href="{{카카오}}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div></div>'; return; }
     var html = '', last = '';
     r.forEach(function (x) {
       var e = x.e;
@@ -108,7 +133,7 @@
   res.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
   input.addEventListener('input', render);
   input.addEventListener('keydown', function (e) {
-    var items = res.querySelectorAll('a');
+    var items = res.querySelectorAll('a:not(.ask a)'); // 결과 없음 안내의 전화 · 카카오톡은 Enter 로 눌리지 않게 뺌
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       sel = Math.max(0, Math.min(items.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
