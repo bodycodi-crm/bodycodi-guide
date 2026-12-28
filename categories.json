@@ -301,7 +301,9 @@
           "kiosk-esign",
           "app-payment-request-9e92",
           "app-bulk-payment-request",
-          "payment-terminal"
+          "toss-terminal-use",
+          "payment-terminal",
+          "culture-tax-business-38e2"
         ]
       },
       {
@@ -408,6 +410,8 @@
           "ticket"
         ],
         "slugs": [
+          "all-in-one-kiosk-manual",
+          "payment-kiosk-manual",
           "kiosk-qr-payment"
         ]
       },
@@ -417,6 +421,8 @@
           "daily-locker-link-1ca2",
           "locker-auto-assign",
           "locker-auto-extend",
+          "golf-bay-setup",
+          "golf-bay-use",
           "golf-screen-image-2d82"
         ]
       },
