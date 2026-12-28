@@ -524,7 +524,8 @@
       {
         "title": "이용료 · 계약 · 해지",
         "slugs": [
-          "contract-fee-cancel"
+          "contract-fee-cancel",
+          "proposal-download"
         ]
       },
       {
