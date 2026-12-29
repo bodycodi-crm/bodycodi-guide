@@ -9,7 +9,7 @@ const CONTENT = path.join(ROOT, 'content');
 const DIST = path.join(ROOT, 'dist');
 const ASSETS = path.join(ROOT, 'assets');
 
-const CONTACT = require('./site-load.js').loadSite().contact;
+const { contact: CONTACT, home: { links: SOCIAL } } = require('./site-load.js').loadSite();
 const SITE = {
   name: '바디코디 이용 가이드',
   phone: CONTACT['전화'], // 정본 = site/contact.json
@@ -218,7 +218,7 @@ function indexEntries(guide, bodyHtml) {
 }
 
 // ---------- 틀 ----------
-function shell({ title, desc, body, depth, page, root, social }) {
+function shell({ title, desc, body, depth, page, root }) {
   const up = root || (depth ? '../'.repeat(depth) : './');
   return `<!doctype html>
 <html lang="ko"><head>
@@ -234,13 +234,13 @@ function shell({ title, desc, body, depth, page, root, social }) {
 </head>
 <body data-page="${page}" data-root="${up}">
 <header class="top"><div class="top-in">
-  <a class="brand" href="${up}index.html"><img class="logo" src="${up}assets/brand/bodycodi.svg" alt="바디코디"><span class="bt">이용 가이드</span></a>
+  <a class="brand" href="${up}index.html"><img class="logo" src="${up}assets/brand/bodycodi.svg" alt="바디코디"><span class="bt">고객센터</span></a>
   ${SITE.trial ? '<span class="trial">시험판</span>' : ''}
   <nav class="gnb">${[['home', 'index.html', 'HOME'], ['notice', 'notice/index.html', '바디코디 소식'], ['guide', 'guide/index.html', '이용 가이드'], ['faq', 'faq/index.html', '자주 묻는 질문']].map(([k, h, t]) => `<a href="${up}${h}"${k === page ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
   <button class="sbtn" type="button" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>무엇이든 찾아보세요</span><kbd>/</kbd></button>
 </div></header>
 ${body}
-<footer class="foot">${social ? `<div class="foot-in fhome">
+<footer class="foot"><div class="foot-in">
   <div class="help">
     <h2>도움이 필요할 때</h2>
     <a class="tel" href="tel:${SITE.phone.replace(/-/g, '')}">☎ ${SITE.phone}</a>
@@ -248,13 +248,10 @@ ${body}
     <div class="hb"><a href="${SITE.kakao}" target="_blank" rel="noopener">카카오톡 채팅 상담</a></div>
   </div>
   <div class="fside">
-    <div class="social">${social.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}</div>
+    <div class="social">${SOCIAL.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}</div>
     <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
   </div>
-</div>` : `<div class="foot-in">
-  <div><b>궁금한 점은 바디코디 고객센터로 문의해 주세요.</b><div class="contact"><a href="tel:${SITE.phone.replace(/-/g, '')}">📲 ${SITE.phone}</a><a href="${SITE.kakao}" target="_blank" rel="noopener">💬 카카오톡 상담</a></div></div>
-  <div class="copy">© bodycodi${SITE.trial ? ' · 시험판(사내 확인용)' : ''}</div>
-</div>`}</footer>
+</div></footer>
 <div class="search-layer" hidden><div class="search-box" role="dialog" aria-label="가이드 검색">
   <div class="search-in"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" placeholder="예: 만료 예정 회원, 동반 예약 차감, 스토어 QR" autocomplete="off"><button type="button" class="close" data-close-search>닫기</button></div>
   <div class="search-res"></div>
@@ -277,6 +274,7 @@ function heroTitle(g) {
   return `${esc(clean.slice(0, i))}<span class="hl">${esc(em)}</span>${esc(clean.slice(i + em.length))}`;
 }
 
+const isMember = (g) => g.category === 'app' && !g.archive && g.audience.length === 1 && g.audience[0] === '회원'; // 회원이 직접 보는 글
 const isMemberOld = (g) => g.archive && g.category === 'for-members'; // 회원용 안내의 지난 회원 소식(app-guide 에서 옮김) — 센터 「지난 소식」과 섞지 않음
 function guidePage(g, intro, body, toc, prev, next, catTitle) {
   // 머리 상자는 소개글만: [이름]은 단추 모양 대신 굵은 글씨로 · 문단이 길면 넘치는 것은 본문 맨 앞으로
@@ -299,7 +297,7 @@ function guidePage(g, intro, body, toc, prev, next, catTitle) {
   const html = `
 <main class="guide">
   <div class="wrap">
-    <nav class="crumb">${g.category === 'news' ? `<a href="../../notice/index.html">바디코디 소식</a>` : isMemberOld(g) ? `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/for-members/index.html">${esc(catTitle)}</a><span>›</span><a href="../../guide/for-members/index.html#archive">지난 회원 소식</a>` : g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>`}</nav>
+    <nav class="crumb">${g.category === 'news' ? `<a href="../../notice/index.html">바디코디 소식</a>` : isMemberOld(g) ? `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/for-members/index.html">회원용 안내</a><span>›</span><a href="../../guide/for-members/index.html#archive">지난 회원 소식</a>` : g.archive ? `<a href="../../notice/index.html">바디코디 소식</a><span>›</span><a href="../../notice/index.html#archive">지난 소식</a>` : g.category === 'faq' ? `<a href="../../faq/index.html">자주 묻는 질문</a>` : `<a href="../../guide/index.html">이용 가이드</a><span>›</span><a href="../../guide/${g.category}/index.html">${esc(catTitle)}</a>${isMember(g) ? '<span>›</span><a href="../../guide/for-members/index.html">회원용 안내</a>' : ''}`}</nav>
     ${g.banner ? `<img class="gbanner" src="banner.png"${sizeAttr(path.join(CONTENT, g.slug, 'banner.png'))} alt="${esc(g.title)}">` : ''}
     <section class="ghero">
       <div class="gh-l">
@@ -536,7 +534,7 @@ function mainHome(guides, site, cats) {
 
   <section class="wrap quickwrap">
     <div class="bh"><h2>메뉴별로 찾기</h2><a href="guide/index.html">이용 가이드 전체 →</a></div>
-    <div class="quick menus">${cats.filter((c) => c.id !== 'start').map((c) => { const n = catCount(c, guides.filter((g) => g.category === c.id)); return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
+    <div class="quick menus">${cats.filter((c) => c.id !== 'start').map((c) => { return `<a href="guide/${c.id}/index.html"><span class="qi">${c.icon}</span><b>${esc(c.title)}</b><small>${esc(c.desc)}</small></a>`; }).join('')}</div>
   </section>
 
   ${(h.trouble || []).length ? `<section class="wrap quickwrap">
@@ -557,7 +555,7 @@ function mainHome(guides, site, cats) {
     </div>
   </section>
 </main>`;
-  return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home', social: h.links });
+  return shell({ title: '바디코디 가이드', desc: h.sub, body: html, depth: 0, page: 'home' });
 }
 
 function archiveBox(old, title = '지난 소식', up = '..') {
@@ -713,7 +711,7 @@ function build() {
     const list = guides.filter((g) => g.category === c.id);
     groupCat(c, list, problems); // 순서 묶음 글 이름 검사
     fs.mkdirSync(path.join(DIST, 'guide', c.id), { recursive: true });
-    fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats, c.id === 'for-members' ? memberOld : []));
+    fs.writeFileSync(path.join(DIST, 'guide', c.id, 'index.html'), categoryPage(c, list, cats));
   });
   const site = require('./site-load.js').loadSite();
   site.notice = site.notice.filter((n) => !(n.guide && archived.has(n.guide))); // 지난 소식은 소식 본문 · 첫 화면 · 검색에서 뺌
@@ -721,6 +719,10 @@ function build() {
   fs.writeFileSync(path.join(DIST, 'index.html'), mainHome(guides, site, cats));
   if (site.lines) { fs.mkdirSync(path.join(DIST, 'start30'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'start30', 'index.html'), start30Page(site.lines, guides, cats, problems)); }
   // 처음 시작하기 목록 화면 → 합친 시작 단계 페이지로 이어줌
+  // 12-29 「회원용 안내」는 메뉴 카드에서 빼고 「회원앱 · 강사앱」에 합침. 이 화면은 그대로 둔다 — app-guide.bodycodi.com 첫 주소가 여기로 와서 회원이 직원용 글과 섞이지 않게
+  const memberCat = cats.find((c) => c.id === 'app').memberPage;
+  fs.mkdirSync(path.join(DIST, 'guide', 'for-members'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'guide', 'for-members', 'index.html'), categoryPage(memberCat, guides.filter(isMember).map((g) => ({ ...g, category: 'for-members' })), [...cats, memberCat], memberOld));
   if (site.lines) fs.writeFileSync(path.join(DIST, 'guide', 'start', 'index.html'), '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../../start30/index.html"><link rel="canonical" href="../../start30/index.html"><title>처음 시작하기 | ' + SITE.name + '</title></head><body><p><a href="../../start30/index.html">처음 시작하기로 이동해요</a></p></body></html>');
   fs.mkdirSync(path.join(DIST, 'notice'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'notice', 'index.html'), noticePage(guides, site, old));

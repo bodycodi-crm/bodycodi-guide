@@ -48,7 +48,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .gcard b{font-size:18px;line-height:1.4}
 .gcard>span{font-size:14px;color:var(--ink2)}
 .gcard em{font-style:normal;margin-top:auto;padding-top:8px;font-size:13px;font-weight:700;color:var(--blue)}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-bottom:64px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:64px}
 .cat{background:var(--page);border-radius:var(--r);padding:18px}
 .cat .ch{display:flex;gap:12px;align-items:flex-start}
 .cat .ci{font-size:22px;line-height:1}
@@ -135,11 +135,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
 /* 아래 띠 */
 .foot{background:var(--page);border-top:1px solid var(--line)}
-.foot-in{max-width:1120px;margin:0 auto;padding:28px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
-.contact{display:flex;gap:16px;margin-top:6px}
-.contact a{color:var(--blue);font-weight:700}
+.foot-in{max-width:1120px;margin:0 auto;padding:36px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
 .copy{font-size:15px;font-weight:600;color:var(--ink2);align-self:flex-end}
-@media (min-width:901px){.foot-in:not(.fhome){padding-bottom:84px}}
 
 /* 검색 창 */
 .search-layer{position:fixed;inset:0;z-index:50;background:rgba(25,31,40,.45);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}
@@ -167,7 +164,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 /* 휴대폰 */
 @media (max-width:900px){
   .cards{grid-template-columns:1fr 1fr}
-  .cats{grid-template-columns:1fr 1fr}
   .cols{grid-template-columns:1fr;gap:16px;padding-top:16px}
   .toc{position:static;max-height:none;background:var(--page);border-radius:12px;padding:12px 14px}
   .toc summary{cursor:pointer;margin:0;color:var(--ink)}
@@ -177,6 +173,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   :root{--top:56px}
   .wrap{padding:0 16px}
   .top-in{padding:0 16px;gap:8px}
+  .foot-in{padding-left:16px;padding-right:16px}
   .brand .bt{display:none}
   .sbtn{min-width:0;flex:1;max-width:220px}
   .sbtn kbd{display:none}
@@ -243,7 +240,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .gnb{order:3;width:100%;margin:6px -4px 0;overflow-x:auto;padding-bottom:6px}
   .gnb a{white-space:nowrap;font-size:14px}
   .two{grid-template-columns:1fr;gap:24px}
-  .fhome{padding-left:16px;padding-right:16px}
   .fside{align-items:flex-start}
   .fside .copy{align-self:flex-start}
 }
@@ -263,8 +259,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .quick b{font-size:17px;font-weight:800}
 .quick small{font-size:13px;color:var(--ink2)}
 .quick i{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;color:var(--ink3)}
-/* 첫 화면 바닥 — 고객센터 · SNS 를 한 곳에(12-24) */
-.fhome{padding-top:36px;padding-bottom:36px;align-items:stretch}
+/* 바닥 — 고객센터 · SNS 를 한 곳에(12-24) · 모든 쪽이 같은 모양(12-29) */
 .blk.two{margin-bottom:64px}
 .fside{display:flex;flex-direction:column;align-items:flex-end;gap:16px}
 .help h2{font-size:17px;font-weight:800;color:var(--ink)}
