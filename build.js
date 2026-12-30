@@ -666,7 +666,8 @@ function build() {
   const archived = new Set(allGuides.filter((g) => g.archive).map((g) => g.slug));
   const old = allGuides.filter((g) => g.archive && !isMemberOld(g));
   const memberOld = allGuides.filter(isMemberOld);
-  const guides = allGuides.filter((g) => !g.archive); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
+  const linkOnly = allGuides.filter((g) => g.linkOnly); // 주소를 아는 사람만 보는 글 — 쪽은 만들고 메뉴 · 검색 · 사이트맵에는 안 넣음
+  const guides = allGuides.filter((g) => !g.archive && !g.linkOnly); // 이용 가이드 메뉴 · 첫 화면 · 검색에 나오는 글
   ALL = new Map(guides.map((g) => [g.slug, g]));
   guides.sort((a, b) => cats.findIndex((c) => c.id === a.category) - cats.findIndex((c) => c.id === b.category));
 
@@ -693,6 +694,7 @@ function build() {
     if (fs.existsSync(path.join(CONTENT, g.slug, 'banner.png'))) { fs.copyFileSync(path.join(CONTENT, g.slug, 'banner.png'), path.join(out, 'banner.png')); g.banner = true; }
     const cat = cats.find((c) => c.id === g.category);
     fs.writeFileSync(path.join(out, 'index.html'), guidePage(g, intro, html, toc, list[i - 1], list[i + 1], cat ? cat.title : g.category === 'faq' ? '자주 묻는 질문' : ''));
+    if (g.linkOnly) return;
     if (g.archive) { index.push({ g: g.slug, gt: isMemberOld(g) ? '지난 회원 소식' : '지난 소식', h: g.notice_title || g.title, a: '', t: g.summary || '', old: 1 }); return; }
     // 검색: 글 머리(제목 · 요약 · 찾을 말) + 장마다
     index.push({ g: g.slug, gt: g.short, h: g.title, a: '', k: (g.keywords || []).join('|'), t: [g.summary, strip(intro.lead || ''), intro.notes.map(strip).join(' '), allParas.map(strip).join(' '), intro.features.map((f) => f.title + ' ' + f.desc).join(' '), (g.keywords || []).join(' ')].join(' ') });
@@ -700,6 +702,7 @@ function build() {
   };
   cats.forEach((c) => { const list = orderedGuides(c, guides.filter((g) => g.category === c.id)); list.forEach((g, i) => buildOne(g, i, list)); });
   guides.filter((g) => !cats.some((c) => c.id === g.category)).forEach((g, i, l) => buildOne(g, i, l));
+  linkOnly.forEach((g) => buildOne(g, 0, [g]));
   const oldList = old.slice().sort((a, b) => b.updated.localeCompare(a.updated)); // 지난 소식은 날짜 차례로 이전 · 다음
   oldList.forEach((g, i) => buildOne(g, i, oldList));
   const memberOldList = memberOld.slice().sort((a, b) => b.updated.localeCompare(a.updated)); // 지난 회원 소식끼리만 이전 · 다음
