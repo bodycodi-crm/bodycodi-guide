@@ -414,6 +414,7 @@
       {
         "title": "락커 · 골프 타석",
         "slugs": [
+          "locker-manage-1009",
           "daily-locker-link-1ca2",
           "locker-auto-assign",
           "locker-auto-extend",
@@ -456,12 +457,14 @@
           "sub": "예전 회원용 가이드(app-guide)에서 옮겨 온 글이에요.",
           "slugs": [
             "bpay-intro-60bf",
+            "member-app-start-1d25",
             "member-app-pay-11b6",
             "member-app-my-pass-b85e",
             "member-app-checkin-2416",
             "member-app-group-reserve-5822",
             "member-app-waitlist-149c",
             "member-app-private-reserve-28d1",
+            "member-app-golf-2142",
             "member-app-lesson-done-6c90",
             "member-app-notice-feb9",
             "member-app-community-1d26",
@@ -522,12 +525,14 @@
         "sub": "회원이 직접 따라 하는 글이에요. 링크를 복사해 회원에게 보내 주세요.",
         "slugs": [
           "bpay-intro-60bf",
+          "member-app-start-1d25",
           "member-app-pay-11b6",
           "member-app-my-pass-b85e",
           "member-app-checkin-2416",
           "member-app-group-reserve-5822",
           "member-app-waitlist-149c",
           "member-app-private-reserve-28d1",
+          "member-app-golf-2142",
           "member-app-lesson-done-6c90",
           "member-app-notice-feb9",
           "member-app-community-1d26",

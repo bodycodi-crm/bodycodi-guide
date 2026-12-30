@@ -56,7 +56,7 @@ function finish(dist, guides) {
     const url = rel === '404.html' ? '' : `${ORIGIN}/${rel.replace(/index\.html$/, '')}`;
     fs.writeFileSync(file, html.replace('</head>', () => `${headTags(url)}</head>`));
     const guide = bySlug.get((rel.match(/^guides\/([^/]+)\//) || [])[1]);
-    if (url && !(guide && guide.archive)) entries.push({ url, date: guide && guide.updated });
+    if (url && !(guide && (guide.archive || guide.linkOnly))) entries.push({ url, date: guide && guide.updated });
   }
   entries.sort((a, b) => (a.url < b.url ? -1 : 1));
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
