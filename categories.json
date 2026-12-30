@@ -455,6 +455,7 @@
           "title": "회원앱 사용 가이드 (2022년 화면)",
           "sub": "예전 회원용 가이드(app-guide)에서 옮겨 온 글이에요.",
           "slugs": [
+            "bpay-intro-60bf",
             "member-app-pay-11b6",
             "member-app-my-pass-b85e",
             "member-app-checkin-2416",
@@ -520,6 +521,7 @@
         "title": "회원에게 보낼 회원앱 안내 (2022년 화면)",
         "sub": "회원이 직접 따라 하는 글이에요. 링크를 복사해 회원에게 보내 주세요.",
         "slugs": [
+          "bpay-intro-60bf",
           "member-app-pay-11b6",
           "member-app-my-pass-b85e",
           "member-app-checkin-2416",
