@@ -732,6 +732,7 @@ function build() {
   fs.mkdirSync(path.join(DIST, 'faq'), { recursive: true });
   fs.writeFileSync(path.join(DIST, 'faq', 'index.html'), faqPage(site, guides));
   fs.writeFileSync(path.join(DIST, '404.html'), notFoundPage());
+  fs.copyFileSync(path.join(ASSETS, 'brand', 'favicon.ico'), path.join(DIST, 'favicon.ico')); // 브라우저 · 로봇은 쪽에 적은 아이콘과 상관없이 /favicon.ico 를 찾는다
   const moved = writeOldLinks(problems);
   const mapped = require('./seo.js').finish(DIST, allGuides);
   // 소식 줄은 소식 화면과 같은 목록(noticeList)만 · 같은 글의 머리 조각이 있으면 그 조각에 소식 제목을 덧붙임(같은 글이 두 줄로 안 나옴)
